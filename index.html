@@ -399,8 +399,9 @@ function renderProduct(id){
   const p=byId(id);
   if(!p){$('#pd').innerHTML='<div class="empty">That product could not be found. <a href="#shop">Back to shop</a></div>';return}
   const V=p.variants||[];
+  const fresh=sel.id!==id;
   sel={size:sel.id===id?sel.size:p.sizes?.[0],color:sel.id===id?sel.color:p.colors?.[0],v:sel.id===id&&sel.v?sel.v:(V.find(x=>x.stock>0)||V[0])?.name,q:sel.id===id?sel.q:1,i:sel.id===id?sel.i||0:0,id};
-  const G=[p.img,...(p.imgs||[])].filter((x,k,a)=>okImg(x)&&a.indexOf(x)===k);if(sel.i>=G.length)sel.i=0;
+  const G=[p.img,...(p.imgs||[])].filter((x,k,a)=>okImg(x)&&a.indexOf(x)===k);if(sel.i>=G.length)sel.i=0;if(fresh){const vi=G.indexOf(V.find(x=>x.name===sel.v)?.img);if(vi>=0)sel.i=vi}
   const cv=V.find(x=>x.name===sel.v),pr=cv?cv.price:p.price,st=cv?cv.stock:p.stock,ca=cv?cv.compareAt:p.compareAt;
   const out=st<=0;
   $('#pd').innerHTML=`<p class="note"><a href="#shop">Shop</a> / ${esc(p.category||'')}</p><div class="pd"><div><div class="ph">${G.length?`<img src="${esc(G[sel.i])}" alt="${esc(p.name)}">`:pic(p)}</div>${G.length>1?`<div class="thumbs">${G.map((g,k)=>`<button data-gi="${k}" class="${k===sel.i?'on':''}" aria-label="Photo ${k+1}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}</div><div>
@@ -414,7 +415,7 @@ function renderProduct(id){
    <button class="p" id="add" ${out?'disabled':''} style="width:100%">${out?'Sold out':'Add to cart'}</button>
    <p class="note">${+S.freeOver>0?`Free shipping over ${money(S.freeOver)}.`:`Flat ${money(S.ship)} shipping.`}</p></div></div>`;
   $('#pd').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{sel.color=b.dataset.sc;renderProduct(id)});
-  $('#pd').querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{sel.v=b.dataset.sv;sel.q=1;renderProduct(id)});
+  $('#pd').querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{sel.v=b.dataset.sv;sel.q=1;const vi=G.indexOf(V.find(x=>x.name===sel.v)?.img);if(vi>=0)sel.i=vi;renderProduct(id)});
   $('#pd').querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{sel.i=+b.dataset.gi;renderProduct(id)});
   $('#pd').querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{sel.size=b.dataset.ss;renderProduct(id)});
   $('#qm').onclick=()=>{sel.q=Math.max(1,sel.q-1);renderProduct(id)};
