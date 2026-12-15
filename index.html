@@ -57,6 +57,7 @@ nav a.on{color:var(--rose)}
 
 .bnr{display:none;position:relative}.hs .bnr.on{display:block}
 .bnr a{display:block}.bnr img{display:block;width:100%;aspect-ratio:12/5;object-fit:cover}
+.bvid video{display:block;width:100%;aspect-ratio:1920/710;object-fit:cover;background:#ecebee}
 .promo.story{background:linear-gradient(135deg,#1e3a5f,#3d6a9e)}
 .look{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,240px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 .look a{scroll-snap-align:start;aspect-ratio:4/5;border-radius:18px;overflow:hidden;display:block}.look img{width:100%;height:100%;object-fit:cover;display:block}
@@ -370,12 +371,13 @@ function renderPromos(){
   ].filter(Boolean);
   const ban=[['main','shop','Wearable art, stitched by hand. Shop the collection'],['sale','shop-sale','Holiday sale, up to 37% off. Shop the sale'],['new','shop-new','New arrivals. See what is new'],['gifts','shop-gifts','Christmas gifts they will treasure. Shop gifts']];
   const story=`<div class="band slide promo story" data-k="story" role="group" aria-label="The Hmong Story Collection"><div><span class="tag">The Hmong Story Collection</span><h2>Stories stitched on denim</h2><p>Hand-embroidered jackets, overall dresses and totes, each one telling a story in thread.${COLS.story.f(L).some(p=>+p.compareAt>+p.price)?' Selected overalls now on sale.':''}</p><button onclick="location.hash='shop-story'">Shop the collection</button></div><div class="collage">${['look01','look03','look05'].map(k=>`<a href="#shop-story"><img src="img/hs/${k}.jpg" alt="" loading="lazy"></a>`).join('')}</div></div>`;
-  $('#promos').innerHTML=ban.map(([k,h,t])=>`<div class="slide bnr" data-k="${k}" role="group" aria-label="${t}"><a href="#${h}"><img src="banners/${k}.jpg" alt="${t}"${k==='main'?'':' loading="lazy"'}></a></div>`).join('')+story;
+  const vid=`<div class="slide bnr bvid" data-k="new-video" role="group" aria-label="New arrivals video. See what is new"><a href="#shop-new"><video src="video/new-arrivals.mp4" poster="video/new-arrivals.jpg" muted loop playsinline preload="metadata" aria-label="New arrival dresses from Pikky Boutique"></video></a></div>`;
+  $('#promos').innerHTML=ban.map(([k,h,t])=>`<div class="slide bnr" data-k="${k}" role="group" aria-label="${t}"><a href="#${h}"><img src="banners/${k}.jpg" alt="${t}"${k==='main'?'':' loading="lazy"'}></a></div>`+(k==='new'?vid:'')).join('')+story;
   const n=$('#hs').querySelectorAll('.slide').length;if(hsI>=n)hsI=0;
   $('#hsDots').innerHTML=Array.from({length:n},(_,i)=>`<button aria-label="Banner ${i+1}" data-hs="${i}"></button>`).join('');
   hsGo(hsI);
 }
-function hsGo(i){const sl=[...$('#hs').querySelectorAll('.slide')];if(!sl.length)return;hsI=(i+sl.length)%sl.length;sl.forEach((e,k)=>e.classList.toggle('on',k===hsI));$('#hsDots').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===hsI));hsPlay()}
+function hsGo(i){const sl=[...$('#hs').querySelectorAll('.slide')];if(!sl.length)return;hsI=(i+sl.length)%sl.length;sl.forEach((e,k)=>e.classList.toggle('on',k===hsI));$('#hsDots').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===hsI));sl.forEach((e,k)=>e.querySelectorAll('.bvid video').forEach(v=>{if(k===hsI&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}));hsPlay()}
 function hsPlay(){clearTimeout(hsT);if(matchMedia('(prefers-reduced-motion: reduce)').matches||$('#hs').matches(':hover,:focus-within'))return;hsT=setTimeout(()=>{if(location.hash.slice(1)===''||location.hash==='#home')hsGo(hsI+1);else hsPlay()},hsI===0?9000:6000)}
 $('#hsPrev').onclick=()=>hsGo(hsI-1);$('#hsNext').onclick=()=>hsGo(hsI+1);
 $('#hsDots').onclick=e=>{const b=e.target.closest('[data-hs]');if(b)hsGo(+b.dataset.hs)};
