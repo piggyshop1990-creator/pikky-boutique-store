@@ -105,6 +105,7 @@ nav a.on{color:var(--rose)}
 .pc{text-decoration:none;display:block}
 .pc .ph{aspect-ratio:4/5;background:var(--blush);border-radius:18px;overflow:hidden;display:grid;place-items:center;position:relative}
 .pc .ph img,.pc .ph svg{width:100%;height:100%;object-fit:cover}
+.pc.so .ph img,.pc.so .ph svg{opacity:.45;filter:grayscale(.7)}.pc.so .tag{background:#555}.sonote{font-size:12px;color:#8a2a4a;font-weight:600;margin:2px 0}.opt[data-so]{opacity:.55}.opt[data-so] s{text-decoration:line-through}.opt[data-so] small{font-size:11px;font-weight:700;margin-left:4px;text-transform:uppercase}
 .tag{position:absolute;top:10px;left:10px;background:var(--plum);color:var(--bg);font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
 .pc h3{font-family:"DM Sans",sans-serif;font-size:17px;font-weight:500;margin:10px 0 2px}
 .price{font-weight:700}.price s{color:var(--mute);font-weight:400;margin-left:6px}
@@ -316,7 +317,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')openCart(false)});
 $('#toCo').onclick=()=>{openCart(false);location.hash='checkout'};
 
 /* ---------- storefront ---------- */
-const card=p=>`<a class="pc" href="#${esc(p.id)}"><div class="ph">${pic(p)}${p.stock<=0?'<span class="tag">Sold out</span>':p.compareAt>p.price?'<span class="tag">Sale</span>':''}</div><h3>${esc(p.name)}</h3><div class="price">${p.variants?.length&&new Set(p.variants.map(v=>v.price)).size>1?'From ':''}${money(p.price)}${p.compareAt>p.price?`<s>${money(p.compareAt)}</s>`:''}</div></a>`;
+const card=p=>`<a class="pc${p.stock<=0?' so':''}" href="#${esc(p.id)}"><div class="ph">${pic(p)}${p.stock<=0?'<span class="tag">Sold out</span>':p.compareAt>p.price?'<span class="tag">Sale</span>':''}</div><h3>${esc(p.name)}</h3>${p.stock>0&&p.variants?.some(v=>v.stock<=0)?`<div class="sonote">${p.variants.filter(v=>v.stock<=0).length} sold out</div>`:''}<div class="price">${p.variants?.length&&new Set(p.variants.map(v=>v.price)).size>1?'From ':''}${money(p.price)}${p.compareAt>p.price?`<s>${money(p.compareAt)}</s>`:''}</div></a>`;
 const emptyStore=()=>`<div class="empty" style="grid-column:1/-1"><h3>No products yet</h3><p>Add your first product in Admin, or load the sample collection to try the store.</p><button class="p" onclick="location.hash='admin'">Go to admin</button></div>`;
 
 function renderHome(){
@@ -390,7 +391,7 @@ function renderShop(){
   const base=col&&COLS[col]?COLS[col].f(live()):live();
   $('#colHead').innerHTML=col&&COLS[col]?`<div class="colhead"><h2 style="margin:0">${COLS[col].t}</h2><button class="chip on" onclick="location.hash='shop'" aria-label="Show all products">${COLS[col].t} &times;</button></div>`:'';
   let L=base.filter(p=>(cat==='All'||p.category===cat)&&(!q||(p.name+' '+p.desc+' '+p.category).toLowerCase().includes(q)));
-  L.sort((a,b)=>so==='lo'?a.price-b.price:so==='hi'?b.price-a.price:(b.created||0)-(a.created||0));
+  L.sort((a,b)=>((a.stock<=0)-(b.stock<=0))||(so==='lo'?a.price-b.price:so==='hi'?b.price-a.price:(b.created||0)-(a.created||0)));
   $('#list').innerHTML=!P.length?emptyStore():L.length?L.map(card).join(''):'<div class="empty" style="grid-column:1/-1">Nothing matches that search.</div>';
 }
 $('#cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderShop()}};
@@ -409,7 +410,7 @@ function renderProduct(id){
   $('#pd').innerHTML=`<p class="note"><a href="#shop">Shop</a> / ${esc(p.category||'')}</p><div class="pd"><div><div class="ph">${G.length?`<img src="${esc(G[sel.i])}" alt="${esc(p.name)}">`:pic(p)}</div>${G.length>1?`<div class="thumbs">${G.map((g,k)=>`<button data-gi="${k}" class="${k===sel.i?'on':''}" aria-label="Photo ${k+1}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}</div><div>
    <h1>${esc(p.name)}</h1><div class="price" style="font-size:22px">${money(pr)}${ca>pr?`<s>${money(ca)}</s>`:''}</div>
    <p style="white-space:pre-line">${esc(p.desc||'')}</p>
-   ${V.length?`<label>${esc(p.vlabel||'Option')}</label><div class="opts">${V.map(x=>`<button class="opt${x.name===sel.v?' on':''}" data-sv="${esc(x.name)}" ${x.stock<=0?'style="text-decoration:line-through"':''}>${esc(x.name)}</button>`).join('')}</div>`:''}
+   ${V.length?`<label>${esc(p.vlabel||'Option')}</label><div class="opts">${V.map(x=>`<button class="opt${x.name===sel.v?' on':''}" data-sv="${esc(x.name)}" ${x.stock<=0?'data-so="1"':''}>${x.stock<=0?`<s>${esc(x.name)}</s><small>Sold out</small>`:esc(x.name)}</button>`).join('')}</div>`:''}
    ${p.colors?.length?`<label>Colour</label><div class="opts">${p.colors.map(c=>`<button class="opt${c===sel.color?' on':''}" data-sc="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
    ${p.sizes?.length?`<label>Size</label><div class="opts">${p.sizes.map(s=>`<button class="opt${s===sel.size?' on':''}" data-ss="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
    <label>Quantity</label><div class="qty"><button id="qm" aria-label="Fewer">−</button><b>${sel.q}</b><button id="qp" aria-label="More">+</button></div>
