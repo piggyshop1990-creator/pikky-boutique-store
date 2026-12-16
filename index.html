@@ -62,7 +62,22 @@ nav a.on{color:var(--rose)}
 .look{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,240px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 .look a{scroll-snap-align:start;aspect-ratio:4/5;border-radius:18px;overflow:hidden;display:block}.look img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:760px){.bnr img{aspect-ratio:auto}}
-.bnr[data-k=xmas]{background:linear-gradient(90deg,#6a0a14,#1f3a1c)}.bnr[data-k=xmas] img{aspect-ratio:851/315;object-fit:contain;width:100%;max-width:980px;margin:0 auto}
+.bnr a.xm{display:grid}.xm{position:relative;aspect-ratio:12/5;background:radial-gradient(120% 140% at 15% 40%,#8e1020 0%,#5a0712 55%,#2e040b 100%);color:#fbf3e6;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:2vw;padding:0 6vw;overflow:hidden;text-decoration:none}
+.xm .bd{position:absolute;left:0;right:0;height:clamp(14px,1.6vw,26px);background-color:#3a050c;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cg fill='none' stroke='%23d9b25f' stroke-width='1.6'%3E%3Cpath d='M13 2 24 13 13 24 2 13Z'/%3E%3Cpath d='M13 8 18 13 13 18 8 13Z' fill='%23d9b25f'/%3E%3C/g%3E%3C/svg%3E");background-size:auto 100%;border-block:2px solid #d9b25f}
+.xm .bd.t{top:0}.xm .bd.b{bottom:0}
+.xm .tx{position:relative;z-index:1}
+.xm .ey{color:#e9c877;font-weight:700;letter-spacing:.14em;font-size:clamp(11px,1vw,15px);margin:0 0 .8em}
+.xm h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(26px,4vw,64px);line-height:1.04;margin:0 0 .35em;color:#fff8ec}
+.xm h2 em{font-style:italic;color:#e9c877}
+.xm p{font-size:clamp(14px,1.25vw,19px);margin:0 0 1.2em;max-width:30em;opacity:.92}
+.xm .ct{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.xm .bt{background:linear-gradient(180deg,#f0d488,#c99a3c);color:#3a050c;font-weight:700;padding:.75em 1.6em;border-radius:999px;font-size:clamp(14px,1.2vw,18px);box-shadow:0 6px 18px #0005}
+.xm .sh{color:#e9c877;font-size:clamp(13px,1.05vw,16px)}
+.xm .ph{position:relative;height:78%;display:flex;justify-content:center;align-items:center;z-index:1}
+.xm .ph img{width:auto;height:100%;aspect-ratio:4/5;object-fit:cover;border:3px solid #d9b25f;border-radius:14px;box-shadow:0 14px 30px #0007;margin:0 -2.2%}
+.xm .ph img:nth-child(1){transform:rotate(-5deg) translateY(4%);height:86%}.xm .ph img:nth-child(2){position:relative;z-index:2}.xm .ph img:nth-child(3){transform:rotate(5deg) translateY(4%);height:86%}
+.xm .sn{position:absolute;color:#e9c877;opacity:.55;font-size:clamp(14px,1.8vw,30px);pointer-events:none}
+@media(max-width:760px){.xm{aspect-ratio:auto;grid-template-columns:1fr;padding:34px 18px 30px;gap:18px}.xm .ph{height:190px}.xm .ph img,.xm .ph img:nth-child(1),.xm .ph img:nth-child(3){height:100%}}
 .promo.sale{background:linear-gradient(135deg,#c8102e,#e8517a)}.promo.new{background:linear-gradient(135deg,#2f4a7a,#5b7fbf)}.promo.gift{background:linear-gradient(135deg,#14532d,#1f7a45)}
 .promo .tag{display:inline-block;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
 .promo h2{font-size:clamp(32px,5vw,56px);line-height:1.05;margin:0 0 12px;color:#fff}
@@ -374,7 +389,9 @@ function renderPromos(){
   const ban=[['xmas','shop-gifts','Merry Christmas from Pikky Boutique. Order by Dec 23 for Christmas delivery. Shop now'],['main','shop','Wearable art, stitched by hand. Shop the collection'],['sale','shop-sale','Holiday sale, up to 37% off. Shop the sale'],['new','shop-new','New arrivals. See what is new'],['gifts','shop-gifts','Christmas gifts they will treasure. Shop gifts']];
   const story=`<div class="band slide promo story" data-k="story" role="group" aria-label="The Hmong Story Collection"><div><span class="tag">The Hmong Story Collection</span><h2>Stories stitched on denim</h2><p>Hand-embroidered jackets, overall dresses and totes, each one telling a story in thread.${COLS.story.f(L).some(p=>+p.compareAt>+p.price)?' Selected overalls now on sale.':''}</p><button onclick="location.hash='shop-story'">Shop the collection</button></div><div class="collage">${['look01','look03','look05'].map(k=>`<a href="#shop-story"><img src="img/hs/${k}.jpg" alt="" loading="lazy"></a>`).join('')}</div></div>`;
   const vid=`<div class="slide bnr bvid" data-k="new-video" role="group" aria-label="New arrivals video. See what is new"><a href="#shop-new"><video src="video/new-arrivals.mp4" poster="video/new-arrivals.jpg" muted loop playsinline preload="metadata" aria-label="New arrival dresses from Pikky Boutique"></video></a></div>`;
-  $('#promos').innerHTML=ban.map(([k,h,t])=>`<div class="slide bnr" data-k="${k}" role="group" aria-label="${t}"><a href="#${h}"><img src="banners/${k}.jpg" alt="${t}"${k==='main'||k==='xmas'?'':' loading="lazy"'}></a></div>`+(k==='new'?vid:'')).join('')+story;
+  const xmP=['p10947355771039','p10947349577887','p10947411542175'].map(i=>P.find(p=>p.id===i)).filter(Boolean);
+  const xmas=`<div class="slide bnr" data-k="xmas" role="group" aria-label="Merry Christmas from Pikky Boutique"><a class="xm" href="#shop-gifts"><span class="bd t"></span><span class="bd b"></span>${['10%,22%','46%,14%','52%,78%','93%,18%','88%,84%','4%,80%'].map(q=>{const[l,t]=q.split(',');return `<span class="sn" style="left:${l};top:${t}" aria-hidden="true">&#10052;</span>`}).join('')}<div class="tx"><p class="ey">MERRY CHRISTMAS SALE</p><h2>Merry Christmas from <em>Pikky Boutique</em></h2><p>One-of-a-kind Hmong handmade gifts, stitched by hand. Order by Dec 23 for Christmas delivery.</p><div class="ct"><span class="bt">Shop gifts</span><span class="sh">Flat $10 shipping, free over $250</span></div></div><div class="ph">${xmP.map(p=>`<img src="${esc(p.img)}" alt="${esc(p.name)}">`).join('')}</div></a></div>`;
+  $('#promos').innerHTML=ban.map(([k,h,t])=>k==='xmas'?xmas:`<div class="slide bnr" data-k="${k}" role="group" aria-label="${t}"><a href="#${h}"><img src="banners/${k}.jpg" alt="${t}"${k==='main'||k==='xmas'?'':' loading="lazy"'}></a></div>`+(k==='new'?vid:'')).join('')+story;
   const n=$('#hs').querySelectorAll('.slide').length;if(hsI>=n)hsI=0;
   $('#hsDots').innerHTML=Array.from({length:n},(_,i)=>`<button aria-label="Banner ${i+1}" data-hs="${i}"></button>`).join('');
   hsGo(hsI);
