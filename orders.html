@@ -51,7 +51,7 @@ function draw(){$('t-paid').className=tab==='paid'?'on':'';$('t-shipped').classN
 const L=O.filter(o=>o.status===tab);
 $('list').innerHTML=L.length?L.map(o=>{const a=o.address||{};return `<div class="card">
 <div class="row" style="justify-content:space-between"><b>#${o.id.slice(0,8).toUpperCase()}</b><span class="muted">${new Date(o.paid_at||o.created_at).toLocaleString()}</span><span class="tag ${o.status}">${o.status==='paid'?'To ship':'Shipped'}</span></div>
-<p>${o.items.map(i=>`${esc(i.name)} × ${i.q}`).join('<br>')}</p>
+<p>${o.items.map(i=>`${i.id?`<a href="/#${encodeURIComponent(i.id)}" target="_blank" rel="noopener">${esc(i.name)}</a>`:esc(i.name)} × ${i.q}`).join('<br>')}</p>
 <p class="muted">Total $${Number(o.total||0).toFixed(2)}${o.code?' · code '+esc(o.code):''}</p>
 <p><b>${esc(o.name)}</b><br>${[a.line1,a.line2,[a.city,a.state,a.postal_code].filter(Boolean).join(', ')].filter(Boolean).map(esc).join('<br>')}<br><span class="muted">${esc(o.email)}</span></p>
 ${o.status==='paid'?`<form class="row" onsubmit="event.preventDefault();ship('${o.id}',this)"><select name="c"><option>USPS</option><option>UPS</option><option>FedEx</option><option>DHL</option><option>Other</option></select><input name="t" placeholder="Tracking number (optional)"><button>Mark shipped &amp; email customer</button></form>${CFG.labels?`<div class="row" style="margin-top:8px">${(CFG.parcels||[]).length?`<select id="pkg-${o.id}"><option value="u">Usual package</option>${CFG.parcels.map((p,i)=>`<option value="${i}">${esc(p.name||'Package '+(i+1))}</option>`).join('')}</select>`:''}<button class="alt" onclick="rates('${o.id}',this)">Buy label</button></div><div id="r-${o.id}"></div>`:''}`
