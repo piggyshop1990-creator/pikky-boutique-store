@@ -12,6 +12,7 @@ button:disabled{opacity:.5}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .muted{color:#777;font-size:14px}.tag{font-size:13px;padding:2px 8px;border-radius:20px;background:#fde9c8}
 .tag.shipped{background:#d8f0dc}.note{padding:10px 14px;border-radius:8px;background:#fff4d6;margin:12px 0}
+.item{display:flex;gap:12px;align-items:center;margin:10px 0}.thumb{width:72px;height:90px;object-fit:cover;border-radius:6px;background:#f1ece4;flex:none;display:block}
 .tabs button{background:#fff;color:#222}.tabs button.on{background:#222;color:#fff}
 </style></head><body><div class="wrap">
 <h1>Pikky Boutique · Orders</h1>
@@ -47,11 +48,13 @@ async function login(){KEY=$('pw').value.trim();$('lerr').textContent='Checking.
 async function load(){const j=await api('GET');O=j.orders;CFG=j;$('mailnote').hidden=j.email;
 const ln=$('labnote');ln.hidden=!(j.labels&&(j.labelTest||!(j.shipFrom&&j.shipFrom.street1)));ln.textContent=!j.labels?'Labels are not set up yet. You can still mark orders shipped by hand.':!(j.shipFrom&&j.shipFrom.street1)?'Add your return address in Shipping settings to buy labels.':'Labels are in TEST mode: labels are free samples and can\'t be mailed.';
 fillSet();$('setbtn').hidden=!j.labels;$('login').hidden=true;$('app').hidden=false;draw()}
+let PIC={};fetch('store-data.json').then(r=>r.json()).then(d=>{for(const p of d.products||[]){PIC[p.id]=p.img||p.remoteImg||'';for(const v of p.variants||[])if(v.img)PIC[p.id+'|'+v.name]=v.img}if(O.length)draw()}).catch(()=>{});
+const pic=(id,v)=>id&&(PIC[id+'|'+v]||PIC[id])||'';
 function draw(){$('t-paid').className=tab==='paid'?'on':'';$('t-shipped').className=tab==='shipped'?'on':'';
 const L=O.filter(o=>o.status===tab);
 $('list').innerHTML=L.length?L.map(o=>{const a=o.address||{};return `<div class="card">
 <div class="row" style="justify-content:space-between"><b>#${o.id.slice(0,8).toUpperCase()}</b><span class="muted">${new Date(o.paid_at||o.created_at).toLocaleString()}</span><span class="tag ${o.status}">${o.status==='paid'?'To ship':'Shipped'}</span></div>
-<p>${o.items.map(i=>`${i.id?`<a href="/#${encodeURIComponent(i.id)}" target="_blank" rel="noopener">${esc(i.name)}</a>`:esc(i.name)} × ${i.q}`).join('<br>')}</p>
+<div>${o.items.map(i=>{const u=pic(i.id,i.v),h=i.id?'/#'+encodeURIComponent(i.id):'';const im=u?`<img class="thumb" src="${esc(u)}" alt="" loading="lazy">`:'<span class="thumb"></span>';return `<div class="item">${h?`<a href="${h}" target="_blank" rel="noopener">${im}</a>`:im}<span>${h?`<a href="${h}" target="_blank" rel="noopener">${esc(i.name)}</a>`:esc(i.name)} × ${i.q}</span></div>`}).join('')}</div>
 <p class="muted">Total $${Number(o.total||0).toFixed(2)}${o.code?' · code '+esc(o.code):''}</p>
 <p><b>${esc(o.name)}</b><br>${[a.line1,a.line2,[a.city,a.state,a.postal_code].filter(Boolean).join(', ')].filter(Boolean).map(esc).join('<br>')}<br><span class="muted">${esc(o.email)}</span></p>
 ${o.status==='paid'?`<form class="row" onsubmit="event.preventDefault();ship('${o.id}',this)"><select name="c"><option>USPS</option><option>UPS</option><option>FedEx</option><option>DHL</option><option>Other</option></select><input name="t" placeholder="Tracking number (optional)"><button>Mark shipped &amp; email customer</button></form>${CFG.labels?`<div class="row" style="margin-top:8px">${(CFG.parcels||[]).length?`<select id="pkg-${o.id}"><option value="u">Usual package</option>${CFG.parcels.map((p,i)=>`<option value="${i}">${esc(p.name||'Package '+(i+1))}</option>`).join('')}</select>`:''}<button class="alt" onclick="rates('${o.id}',this)">Buy label</button></div><div id="r-${o.id}"></div>`:''}`
