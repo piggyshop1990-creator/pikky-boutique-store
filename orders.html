@@ -12,7 +12,7 @@ button:disabled{opacity:.5}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .muted{color:#777;font-size:14px}.tag{font-size:13px;padding:2px 8px;border-radius:20px;background:#fde9c8}
 .tag.shipped{background:#d8f0dc}.note{padding:10px 14px;border-radius:8px;background:#fff4d6;margin:12px 0}
-.item{display:flex;gap:12px;align-items:center;margin:10px 0}.thumb{width:72px;height:90px;object-fit:cover;border-radius:6px;background:#f1ece4;flex:none;display:block}
+.item{display:flex;gap:12px;align-items:center;margin:10px 0}.item.refunded{opacity:.55}.item.refunded a{text-decoration:line-through}.rfbox{margin-top:8px;padding:10px 12px;border:1px solid #e6dccd;border-radius:8px;background:#fffaf2}.rtag{font-size:13px;padding:2px 8px;border-radius:20px;background:#f8d7d9;color:#a1262b;margin-left:6px}.thumb{width:72px;height:90px;object-fit:cover;border-radius:6px;background:#f1ece4;flex:none;display:block}
 .tabs button{background:#fff;color:#222}.tabs button.on{background:#222;color:#fff}
 </style></head><body><div class="wrap">
 <h1>Pikky Boutique · Orders</h1>
@@ -54,12 +54,12 @@ function draw(){$('t-paid').className=tab==='paid'?'on':'';$('t-shipped').classN
 const L=O.filter(o=>o.status===tab);
 $('list').innerHTML=L.length?L.map(o=>{const a=o.address||{};return `<div class="card">
 <div class="row" style="justify-content:space-between"><b>#${o.id.slice(0,8).toUpperCase()}</b><span class="muted">${new Date(o.paid_at||o.created_at).toLocaleString()}</span><span class="tag ${o.status}">${o.status==='paid'?'To ship':'Shipped'}</span></div>
-<div>${o.items.map(i=>{const u=pic(i.id,i.v),h=i.id?'/#'+encodeURIComponent(i.id):'';const im=u?`<img class="thumb" src="${esc(u)}" alt="" loading="lazy">`:'<span class="thumb"></span>';return `<div class="item">${h?`<a href="${h}" target="_blank" rel="noopener">${im}</a>`:im}<span>${h?`<a href="${h}" target="_blank" rel="noopener">${esc(i.name)}</a>`:esc(i.name)} × ${i.q}</span></div>`}).join('')}</div>
-<p class="muted">Total $${Number(o.total||0).toFixed(2)}${o.code?' · code '+esc(o.code):''}</p>
+<div>${o.items.map((i,n)=>{const u=pic(i.id,i.v),h=i.id?'/#'+encodeURIComponent(i.id):'';const im=u?`<img class="thumb" src="${esc(u)}" alt="" loading="lazy">`:'<span class="thumb"></span>';const rf=rdone(o).has(ik(i,n));return `<div class="item${rf?' refunded':''}">${h?`<a href="${h}" target="_blank" rel="noopener">${im}</a>`:im}<span>${h?`<a href="${h}" target="_blank" rel="noopener">${esc(i.name)}</a>`:esc(i.name)} × ${i.q}${rf?' <span class="rtag">Refunded, don&#39;t ship</span>':''}</span></div>`}).join('')}</div>
+<p class="muted">Total $${Number(o.total||0).toFixed(2)}${o.code?' · code '+esc(o.code):''}${Number(o.refunded_amount)>0?` · <b style="color:#a1262b">Refunded $${Number(o.refunded_amount).toFixed(2)}</b>${(o.refunds||[]).map(r=>r.note?' ('+esc(r.note)+')':'').join('')}`:''}</p>
 <p><b>${esc(o.name)}</b><br>${[a.line1,a.line2,[a.city,a.state,a.postal_code].filter(Boolean).join(', ')].filter(Boolean).map(esc).join('<br>')}<br><span class="muted">${esc(o.email)}</span></p>
 ${o.status==='paid'?`<form class="row" onsubmit="event.preventDefault();ship('${o.id}',this)"><select name="c"><option>USPS</option><option>UPS</option><option>FedEx</option><option>DHL</option><option>Other</option></select><input name="t" placeholder="Tracking number (optional)"><button>Mark shipped &amp; email customer</button></form>${CFG.labels?`<div class="row" style="margin-top:8px">${(CFG.parcels||[]).length?`<select id="pkg-${o.id}"><option value="u">Usual package</option>${CFG.parcels.map((p,i)=>`<option value="${i}">${esc(p.name||'Package '+(i+1))}</option>`).join('')}</select>`:''}<button class="alt" onclick="rates('${o.id}',this)">Buy label</button></div><div id="r-${o.id}"></div>`:''}`
 :`<p class="muted">Shipped ${o.shipped_at?new Date(o.shipped_at).toLocaleDateString():''}${o.tracking?' · '+esc(o.carrier)+' '+esc(o.tracking):''} · ${o.ship_email_sent_at?'customer emailed':'no email sent'}</p>${o.label_url?`<a href="${esc(o.label_url)}" target="_blank" rel="noopener"><button class="alt">Print label</button></a> `:''}<button class="alt" onclick="unship('${o.id}')">Move back to To ship</button>`}
-<p class="muted">${o.confirm_sent_at?'Order email sent.':'Order email not sent. <a href="#" onclick="resend(\''+o.id+'\');return false">Send it now</a>'}</p></div>`}).join(''):`<p class="muted">${tab==='paid'?'No orders waiting to ship.':'No shipped orders yet.'}</p>`}
+<p class="muted">${o.confirm_sent_at?'Order email sent.':'Order email not sent. <a href="#" onclick="resend(\''+o.id+'\');return false">Send it now</a>'}</p>${refundUI(o)}</div>`}).join(''):`<p class="muted">${tab==='paid'?'No orders waiting to ship.':'No shipped orders yet.'}</p>`}
 async function ship(id,f){const b=f.querySelector('button');b.disabled=true;b.textContent='Saving...';try{const j=await api('POST',{action:'ship',id,carrier:f.c.value,tracking:f.t.value});if(!j.emailed)note('Marked shipped, but the email did not send.');await load()}catch(e){note(e.message);b.disabled=false;b.textContent='Mark shipped & email customer'}}
 async function unship(id){await api('POST',{action:'unship',id});load()}
 async function resend(id){try{const j=await api('POST',{action:'resend_confirm',id});note(j.emailed?'Order email sent.':'Email did not send.');load()}catch(e){note(e.message)}}
@@ -74,6 +74,26 @@ catch(e){box.innerHTML='<p class="muted">'+esc(e.message)+'</p>'}finally{btn.dis
 async function buy(id,f){const r=f.querySelector('input[name=r]:checked');if(!r)return;const b=f.querySelector('button');b.disabled=true;b.textContent='Buying...';const w=window.open('','_blank');
 try{const j=await api('POST',{action:'buy',id,rate:r.value,carrier:r.dataset.c,amount:r.dataset.a,format:f.fmt.value});if(w)w.location=j.label_url;else location.href=j.label_url;note('Label bought. Tracking '+j.tracking+(j.emailed?' was emailed to the customer.':'.'));await load()}
 catch(e){if(w)w.close();note(e.message);b.disabled=false;b.textContent='Buy label & email customer'}}
+const ik=(i,n)=>String(i.id||'#'+n);
+const rdone=o=>new Set((o.refunds||[]).flatMap(r=>r.items||[]).map(String));
+const money=n=>'$'+Number(n||0).toFixed(2);
+function refundUI(o){const d=rdone(o),left=Math.round((Number(o.total)-Number(o.refunded_amount||0))*100)/100;
+const its=o.items.map((i,n)=>({i,k:ik(i,n)})).filter(x=>!d.has(x.k));const sh=Number(o.shipping)>0&&!d.has('shipping');
+if(left<=0||(!its.length&&!sh))return Number(o.refunded_amount)>0?'<p class="muted">Fully refunded.</p>':'';
+return `<div style="margin-top:8px"><button class="alt" onclick="$('rf-${o.id}').hidden=!$('rf-${o.id}').hidden">Refund items...</button>
+<form id="rf-${o.id}" hidden class="rfbox" oninput="rfSum('${o.id}')" onsubmit="event.preventDefault();refund('${o.id}',this)">
+<p class="muted" style="margin-top:0">Tick what you can't send. The customer gets this money back on their card.</p>
+${its.map(x=>`<label style="display:block;margin:6px 0"><input type="checkbox" name="it" value="${esc(x.k)}" data-a="${Number(x.i.price)*(Number(x.i.q)||1)}"> ${esc(x.i.name)} <b>${money(Number(x.i.price)*(Number(x.i.q)||1))}</b></label>`).join('')}
+${sh?`<label style="display:block;margin:6px 0"><input type="checkbox" name="sh" data-a="${Number(o.shipping)}"> Shipping <b>${money(o.shipping)}</b></label>`:''}
+<label style="display:block;margin:6px 0"><input type="checkbox" name="em" checked> Email the customer about the refund</label>
+<button disabled data-left="${left}">Refund $0.00</button></form></div>`}
+function rfSum(id){const f=$('rf-'+id),b=f.querySelector('button');let t=0;f.querySelectorAll('input[name=it]:checked,input[name=sh]:checked').forEach(c=>t+=Number(c.dataset.a));t=Math.min(t,Number(b.dataset.left));b.disabled=t<=0;b.textContent='Refund '+money(t);b.dataset.t=t}
+async function refund(id,f){const b=f.querySelector('button'),t=Number(b.dataset.t||0);if(t<=0)return;
+const o=O.find(x=>x.id===id);if(!confirm('Refund '+money(t)+' to '+(o&&o.name||'the customer')+'? This sends real money back and can\'t be undone.'))return;
+b.disabled=true;b.textContent='Refunding...';
+try{const j=await api('POST',{action:'refund',id,items:[...f.querySelectorAll('input[name=it]:checked')].map(c=>c.value),shipping:!!(f.sh&&f.sh.checked),notify:f.em.checked});
+note('Refunded '+money(j.refund.amount)+'.'+(f.em.checked?(j.emailed?' Customer emailed.':' The email did not send.'):''));await load()}
+catch(e){note(e.message);b.disabled=false;rfSum(id)}}
 function note(m){const n=document.createElement('div');n.className='note';n.textContent=m;$('list').prepend(n);setTimeout(()=>n.remove(),6000)}
 if(KEY)load().catch(()=>{localStorage.setItem('pk_admin','');KEY=''});
 </script></body></html>
