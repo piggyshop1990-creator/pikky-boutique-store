@@ -248,8 +248,37 @@ body.static [data-n=admin],body.static .band:has(>.wrap>#nl){display:none!import
 <section class="view band" id="v-checkout"><div class="wrap" id="co"></div></section>
 
 <section class="view band" id="v-about"><div class="wrap two" style="align-items:center">
-  <div><h1 id="aboutT">About us</h1><p id="aboutB"></p><p class="note">Questions? Email <span id="contact"></span></p></div>
+  <div><h1 id="aboutT">About us</h1><p id="aboutB"></p><p class="note">Questions? Email <a class="cmail"></a></p></div>
   <div style="background:var(--blush);border-radius:22px;aspect-ratio:4/3;display:grid;place-items:center"><svg viewBox="0 0 200 160" width="70%" aria-hidden="true"><rect x="30" y="50" width="140" height="100" rx="8" fill="#e8517a"/><path d="M70 50 Q70 20 100 20 Q130 20 130 50" fill="none" stroke="#3b1f3a" stroke-width="8"/><text x="100" y="110" text-anchor="middle" font-family="Playfair Display,serif" font-size="22" fill="#fff">Pikky</text></svg></div>
+</div></section>
+
+<section class="view band" id="v-policy"><div class="wrap" style="max-width:760px">
+  <div class="pol" id="p-shipping"><h1>Shipping</h1>
+    <p>We ship within the United States only.</p>
+    <p id="polShip"></p>
+    <p>Shipping insurance is not included.</p>
+    <p>If local pickup is offered at checkout, it is free. We email you the pickup address right after you pay.</p>
+    <p>Pre-order items ship 20 to 25 business days after purchase.</p>
+    <p>We email you when your order ships.</p></div>
+  <div class="pol" id="p-returns"><h1>Returns and refunds</h1>
+    <p><b>All sales are final. We do not accept returns, refunds or exchanges.</b></p>
+    <p>Many of our pieces are handmade and one of a kind, so please check the measurements in each listing before you buy. If you have a question about sizing or an item, email us before you order.</p>
+    <p>If something you paid for turns out to be out of stock, we refund that item to your original payment method.</p></div>
+  <div class="pol" id="p-privacy"><h1>Privacy</h1>
+    <p>We collect only what we need to sell and send your order.</p>
+    <h3>What we collect</h3>
+    <p>When you order, we receive your name, email, phone number, shipping address and what you bought. Stripe handles your payment. We never see or store your full card number.</p>
+    <p>To stop abuse, our checkout briefly records the internet (IP) address that starts a checkout.</p>
+    <h3>How we use it</h3>
+    <p>We use it to fill your order, email you about it, answer your questions, handle refunds and keep sales records.</p>
+    <h3>Who helps us</h3>
+    <p>These companies process information for us so the shop can run: Stripe (payments), Supabase (order database), Shippo and the shipping carrier (labels and delivery), Google (email and page fonts) and our website host. We do not sell your information.</p>
+    <h3>On your device</h3>
+    <p>Your cart is saved in your own browser so it is still there when you come back. This website has no advertising trackers.</p>
+    <h3>Your choices</h3>
+    <p>Email us to see, correct or delete your information. We may need to keep some sales records for taxes.</p></div>
+  <p class="note">Questions? Email <a class="cmail"></a></p>
+  <p class="note"><a href="#shipping">Shipping</a> &middot; <a href="#returns">Returns</a> &middot; <a href="#privacy">Privacy</a></p>
 </div></section>
 
 <section class="view band" id="v-admin"><div class="wrap">
@@ -265,7 +294,7 @@ body.static [data-n=admin],body.static .band:has(>.wrap>#nl){display:none!import
 <footer class="band"><div class="wrap">
   <div><div class="logo" style="color:inherit">Pikky Boutique</div><p style="opacity:.85" id="ftxt">Small-batch fashion, picked with care.</p></div>
   <div><b>Shop</b><a href="#shop">All products</a><a href="#about">About</a></div>
-  <div><b>Help</b><a href="#about">Shipping and returns</a><a href="#about">Contact</a></div>
+  <div><b>Help</b><a href="#shipping">Shipping</a><a href="#returns">Returns: all sales final</a><a href="#privacy">Privacy</a><a href="#about">Contact</a></div>
 </div></footer>
 
 <div class="drawer" id="drawer"><div class="sh" id="drawerSh"></div><div class="pn" role="dialog" aria-label="Cart">
@@ -280,7 +309,7 @@ body.static [data-n=admin],body.static .band:has(>.wrap>#nl){display:none!import
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF={name:'Pikky Boutique',currency:'USD',announce:'Flat $10 shipping on every order',heroT:'New season, softer edges.',heroS:'Dresses, knits and little extras picked by hand. Each piece is one of a kind.',about:'Pikky Boutique is a small online shop for easy, pretty clothes and accessories. Every piece is chosen by hand and shipped with care.',contact:'hello@pikkyboutique.com',shipBy:'2026-12-18',story:'Every piece in our shop carries hours of careful handwork. Hmong embroidery and batik patterns are passed down through generations, and no two pieces ever come out the same.\n\nWhen you buy from Pikky Boutique, you get wearable art that nobody else has.',reviews:'',ig:'',tiktok:'',ship:10,freeOver:0,tax:0,discounts:[{code:'WELCOME10',pct:10}]};
+const DEF={name:'Pikky Boutique',currency:'USD',announce:'Flat $10 shipping on every order',heroT:'New season, softer edges.',heroS:'Dresses, knits and little extras picked by hand. Each piece is one of a kind.',about:'Pikky Boutique is a small online shop for easy, pretty clothes and accessories. Every piece is chosen by hand and shipped with care.',contact:'pikkyboutiquemn@gmail.com',shipBy:'2026-12-18',story:'Every piece in our shop carries hours of careful handwork. Hmong embroidery and batik patterns are passed down through generations, and no two pieces ever come out the same.\n\nWhen you buy from Pikky Boutique, you get wearable art that nobody else has.',reviews:'',ig:'',tiktok:'',ship:10,freeOver:0,tax:0,discounts:[{code:'WELCOME10',pct:10}]};
 let STATIC=false,S={...DEF},P=[],O=[],db=null,cart=[],cat='All',admTab='overview',editId=null,applied=null,canAdmin=false;
 const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:S.currency||'USD'}).format(+n||0);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)};
@@ -481,6 +510,7 @@ function renderCo(){
    <h3>Payment</h3>
    <p>${isPk()?"You'll finish on our secure checkout, powered by Stripe, where you pay by card, Apple Pay or Google Pay. No shipping address needed.":"You'll finish on our secure checkout, powered by Stripe, where you enter your address and pay by card, Apple Pay or Google Pay. Final shipping and tax are shown there before you pay."}</p>
    <button class="p" style="width:100%;margin-top:10px">Continue to secure checkout · ${money(t.tot)}</button>
+   <p class="note" style="margin-top:10px">All sales are final. See our <a href="#returns">returns</a>, <a href="#shipping">shipping</a> and <a href="#privacy">privacy</a> policies.</p>
    <p class="note" id="coMsg" style="margin-top:10px"></p></form>
    <div class="box"><h3>Order summary</h3>${cart.map(l=>{const p=byId(l.id);return p?`<div class="li"><div class="th">${pic(p)}</div><div><b>${esc(p.name)}</b> × ${l.q}<div class="note">${esc(lDesc(l))}</div></div><div>${money(lp(p,l)*l.q)}</div></div>`:''}).join('')}
    <form id="dF" class="tools" style="margin:14px 0"><input id="dC" placeholder="Discount code" aria-label="Discount code" style="max-width:none;flex:1" value="${esc(applied?.code||'')}"><button>Apply</button></form>
@@ -587,18 +617,24 @@ async function saveSettings(o){
 function applySettings(){
   {const t=esc(S.announce||'');$('#ann').innerHTML=`<div class="mq" aria-hidden="true">${Array(8).fill(`<span>${t}</span>`).join('')}</div><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${t}</span>`}$('#ann').style.display=S.announce?'':'none';
   $('#logo').innerHTML=esc(S.name).replace(/^(\S+)\s/,'$1 <b>')+(/\s/.test(S.name)?'</b>':'');
-  $('#heroT').textContent=S.heroT;$('#heroS').textContent=S.heroS;$('#aboutB').textContent=S.about;$('#contact').textContent=S.contact;
+  $('#heroT').textContent=S.heroT;$('#heroS').textContent=S.heroS;$('#aboutB').textContent=S.about;document.querySelectorAll('.cmail').forEach(a=>{a.textContent=S.contact;a.href='mailto:'+S.contact});
   document.title=S.name+' store';
+}
+
+/* ---------- policies ---------- */
+function renderPolicy(h){
+  document.querySelectorAll('.pol').forEach(d=>d.hidden=d.id!=='p-'+h);
+  $('#polShip').textContent=`Shipping is a flat ${money(S.ship)} per order`+(Number(S.freeOver)>0?`, and free on orders of ${money(S.freeOver)} or more.`:'.');
 }
 
 /* ---------- routing ---------- */
 function route(){
   let h=location.hash.slice(1)||'home';
   if(h.startsWith('shop-cat-')){col='';cat=decodeURIComponent(h.slice(9));h='shop'}else if(h.startsWith('shop-')){col=COLS[h.slice(5)]?h.slice(5):'';cat='All';h='shop'}else if(h==='shop')col='';
-  const v=['home','shop','checkout','about','admin'].includes(h)?h:'product';
+  const pol=['shipping','returns','privacy'].includes(h);const v=pol?'policy':['home','shop','checkout','about','admin'].includes(h)?h:'product';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===v||(v==='product'&&a.dataset.n==='shop')));
-  ({home:renderHome,shop:renderShop,checkout:renderCo,about:()=>{},admin:renderAdmin,product:()=>renderProduct(h)})[v]();
+  ({home:renderHome,shop:renderShop,checkout:renderCo,about:()=>{},policy:()=>renderPolicy(h),admin:renderAdmin,product:()=>renderProduct(h)})[v]();
   window.scrollTo(0,0);
 }
 function refresh(){renderCart();const h=location.hash.slice(1)||'home';if(h==='checkout'&&$('#coF')===null&&$('#co').textContent.includes('Thank you'))return;if(h==='admin'&&editId!==null)return;route()}
