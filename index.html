@@ -128,6 +128,13 @@ nav a.on{color:var(--rose)}
 .chip{min-height:40px;padding:0 14px}
 .chip.on{background:var(--plum);color:var(--bg);border-color:var(--plum)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px}
+#list:focus{outline:none}
+.pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:32px}
+.pager[hidden]{display:none}
+.pager button{min-width:44px;padding:0 10px}.pager .nx{padding:0 18px}
+.pager button[aria-current]{background:var(--plum);color:var(--bg);border-color:var(--plum);font-weight:700}
+.pager p{flex-basis:100%;order:3;margin:6px 0 0;text-align:center}
+@media(max-width:760px){.pager .nx{order:2;flex:1 1 40%}}
 .pc{text-decoration:none;display:block}
 .pc .ph{aspect-ratio:4/5;background:var(--blush);border-radius:18px;overflow:hidden;display:grid;place-items:center;position:relative}
 .pc .ph img,.pc .ph svg{width:100%;height:100%;object-fit:cover}
@@ -240,7 +247,8 @@ body.static [data-n=admin],body.static .band:has(>.wrap>#nl){display:none!import
     <div class="chips" id="cats"></div>
     <select id="sort" aria-label="Sort" style="max-width:200px"><option value="new">Newest</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option></select>
   </div>
-  <div class="grid" id="list"></div>
+  <div class="grid" id="list" tabindex="-1"></div>
+  <nav class="pager" id="pager" aria-label="Pages of items" hidden></nav>
 </div></section>
 
 <section class="view band" id="v-product"><div class="wrap" id="pd"></div></section>
@@ -448,6 +456,17 @@ function hsPlay(){clearTimeout(hsT);if(matchMedia('(prefers-reduced-motion: redu
 $('#hsPrev').onclick=()=>hsGo(hsI-1);$('#hsNext').onclick=()=>hsGo(hsI+1);
 $('#hsDots').onclick=e=>{const b=e.target.closest('[data-hs]');if(b)hsGo(+b.dataset.hs)};
 $('#hs').addEventListener('mouseleave',hsPlay);$('#hs').addEventListener('focusout',hsPlay);
+/* Shop pages: 15 items on phones, 30 on larger screens. The page and category live in history.state, so Back and reload keep the shopper's place. */
+const phoneMq=matchMedia('(max-width:760px),(pointer:coarse) and (max-height:500px)');
+const perPage=()=>phoneMq.matches?15:30;
+let pg=1;
+const saveShop=push=>{try{history[push?'pushState':'replaceState']({pg,cat},'')}catch(e){}};
+const shopFilter=()=>{pg=1;saveShop();renderShop()};
+function pagerHTML(cur,pages,total){
+  const n=perPage(),near=[...new Set([1,cur-1,cur,cur+1,pages])].filter(i=>i>=1&&i<=pages);
+  const nums=near.map((i,k)=>`${k&&i-near[k-1]>1?'<span aria-hidden="true">…</span>':''}<button data-pg="${i}" aria-label="Page ${i}"${i===cur?' aria-current="page"':''}>${i}</button>`).join('');
+  return `<button class="nx" data-pg="${cur-1}"${cur===1?' disabled':''}>Previous</button>${nums}<button class="nx" data-pg="${cur+1}"${cur===pages?' disabled':''}>Next</button><p class="note">Showing ${(cur-1)*n+1}–${Math.min(cur*n,total)} of ${total} items</p>`;
+}
 function renderShop(){
   const cs=['All',...new Set(live().map(p=>p.category).filter(Boolean))];
   if(!cs.includes(cat))cat='All';
@@ -457,10 +476,15 @@ function renderShop(){
   $('#colHead').innerHTML=col&&COLS[col]?`<div class="colhead"><h2 style="margin:0">${COLS[col].t}</h2><button class="chip on" onclick="location.hash='shop'" aria-label="Show all products">${COLS[col].t} &times;</button></div>`:'';
   let L=base.filter(p=>(cat==='All'||p.category===cat)&&(!q||(p.name+' '+p.desc+' '+p.category).toLowerCase().includes(q)));
   L.sort((a,b)=>((a.stock<=0)-(b.stock<=0))||(so==='lo'?a.price-b.price:so==='hi'?b.price-a.price:(b.created||0)-(a.created||0)));
-  $('#list').innerHTML=!P.length?emptyStore():L.length?L.map(card).join(''):'<div class="empty" style="grid-column:1/-1">Nothing matches that search.</div>';
+  const n=perPage(),pages=Math.max(1,Math.ceil(L.length/n)),cur=Math.min(pg,pages);
+  $('#pager').hidden=pages<2;$('#pager').innerHTML=pages<2?'':pagerHTML(cur,pages,L.length);
+  $('#list').innerHTML=!P.length?emptyStore():L.length?L.slice((cur-1)*n,cur*n).map(card).join(''):'<div class="empty" style="grid-column:1/-1">Nothing matches that search.</div>';
 }
-$('#cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderShop()}};
-$('#q').oninput=renderShop;$('#sort').onchange=renderShop;
+$('#cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;shopFilter()}};
+$('#q').oninput=shopFilter;$('#sort').onchange=shopFilter;
+$('#pager').onclick=e=>{const b=e.target.closest('[data-pg]');if(!b)return;pg=+b.dataset.pg;saveShop(true);renderShop();$('#list').focus({preventScroll:true});$('#v-shop').scrollIntoView()};
+phoneMq.addEventListener('change',()=>{const now=perPage(),was=now===15?30:15;pg=Math.floor((pg-1)*was/now)+1;if(viewNow==='shop'){saveShop();renderShop()}});
+$('#pd').addEventListener('click',e=>{if(fromShop&&e.target.closest('a[href="#shop"]')){e.preventDefault();history.back()}});
 
 let sel={};
 function renderProduct(id){
@@ -628,10 +652,14 @@ function renderPolicy(h){
 }
 
 /* ---------- routing ---------- */
+let viewNow='',fromShop=false,hashNow='';
 function route(){
   let h=location.hash.slice(1)||'home';
   if(h.startsWith('shop-cat-')){col='';cat=decodeURIComponent(h.slice(9));h='shop'}else if(h.startsWith('shop-')){col=COLS[h.slice(5)]?h.slice(5):'';cat='All';h='shop'}else if(h==='shop')col='';
+  if(h==='shop'){const st=history.state;pg=st?.pg||1;if(st?.cat)cat=st.cat}
   const pol=['shipping','returns','privacy'].includes(h);const v=pol?'policy':['home','shop','checkout','about','admin'].includes(h)?h:'product';
+  if(location.hash!==hashNow)fromShop=v==='product'&&viewNow==='shop';
+  viewNow=v;hashNow=location.hash;
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===v||(v==='product'&&a.dataset.n==='shop')));
   ({home:renderHome,shop:renderShop,checkout:renderCo,about:()=>{},policy:()=>renderPolicy(h),admin:renderAdmin,product:()=>renderProduct(h)})[v]();
@@ -639,6 +667,7 @@ function route(){
 }
 function refresh(){renderCart();const h=location.hash.slice(1)||'home';if(h==='checkout'&&$('#coF')===null&&$('#co').textContent.includes('Thank you'))return;if(h==='admin'&&editId!==null)return;route()}
 addEventListener('hashchange',route);
+addEventListener('popstate',()=>{if(viewNow==='shop'&&location.hash===hashNow)route()});
 $('#nl').onsubmit=async e=>{e.preventDefault();const em=$('#nlEmail').value.trim();try{db&&await db.doc('subscribers/'+uid('s')).set({email:em,created:Date.now()});toast('Thanks for joining!');$('#nlEmail').value=''}catch(err){toast('Could not sign you up right now')}};
 
 applySettings();route();renderCart();
