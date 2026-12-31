@@ -319,6 +319,9 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEF={name:'Pikky Boutique',currency:'USD',announce:'Flat $10 shipping on every order',heroT:'New season, softer edges.',heroS:'Dresses, knits and little extras picked by hand. Each piece is one of a kind.',about:'Pikky Boutique is a small online shop for easy, pretty clothes and accessories. Every piece is chosen by hand and shipped with care.',contact:'pikkyboutiquemn@gmail.com',shipBy:'2026-12-18',story:'Every piece in our shop carries hours of careful handwork. Hmong embroidery and batik patterns are passed down through generations, and no two pieces ever come out the same.\n\nWhen you buy from Pikky Boutique, you get wearable art that nobody else has.',reviews:'',ig:'',tiktok:'',ship:10,freeOver:0,tax:0,discounts:[{code:'WELCOME10',pct:10}]};
 let STATIC=false,S={...DEF},P=[],O=[],db=null,cart=[],cat='All',admTab='overview',editId=null,applied=null,canAdmin=false;
+/* Afterpay (Stripe): US orders $1 to $2,000, not allowed for pre-orders. Turned on in Stripe > Settings > Payment methods. */
+const isPre=p=>/pre-?\s?(order|claim)/i.test(p?.name||'');
+const apOk=(n,ps)=>n>=1&&n<=2000&&!ps.some(isPre);
 const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:S.currency||'USD'}).format(+n||0);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -498,6 +501,7 @@ function renderProduct(id){
   const out=st<=0;
   $('#pd').innerHTML=`<p class="note"><a href="#shop">Shop</a> / ${esc(p.category||'')}</p><div class="pd"><div><div class="ph">${G.length?`<img src="${esc(G[sel.i])}" alt="${esc(p.name)}">`:pic(p)}</div>${G.length>1?`<div class="thumbs">${G.map((g,k)=>`<button data-gi="${k}" class="${k===sel.i?'on':''}" aria-label="Photo ${k+1}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}</div><div>
    <h1>${esc(p.name)}</h1><div class="price" style="font-size:22px">${money(pr)}${ca>pr?`<s>${money(ca)}</s>`:''}</div>
+   ${!out&&apOk(pr,[p])?`<p class="note">Or pay in 4 with <b>Afterpay</b>: about ${money(pr/4)} every 2 weeks, interest-free. Choose it at checkout.</p>`:''}
    <p style="white-space:pre-line">${esc(p.desc||'')}</p>
    ${V.length?`<label>${esc(p.vlabel||'Option')}</label><div class="opts">${V.map(x=>`<button class="opt${x.name===sel.v?' on':''}" data-sv="${esc(x.name)}" ${x.stock<=0?'data-so="1"':''}>${x.stock<=0?`<s>${esc(x.name)}</s><small>Sold out</small>`:esc(x.name)}</button>`).join('')}</div>`:''}
    ${p.colors?.length?`<label>Colour</label><div class="opts">${p.colors.map(c=>`<button class="opt${c===sel.color?' on':''}" data-sc="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
@@ -524,7 +528,7 @@ function shipNote(){const t=totals();const sub=t.sub-t.disc;const ship=+S.freeOv
 fetch(SB_URL+'/functions/v1/checkout').then(r=>r.json()).then(j=>{PICKUP=j.pickup||null;if(!(PICKUP&&PICKUP.enabled))DELIV='ship';renderCart();if(location.hash==='#checkout'&&$('#coF'))renderCo()}).catch(()=>{DELIV='ship'});
 function renderCo(){
   if(!cart.length){$('#co').innerHTML='<div class="empty"><h3>Your cart is empty</h3><a href="#shop">Keep shopping</a></div>';return}
-  const t=totals();
+  const t=totals(),ap=apOk(t.tot,cart.map(l=>byId(l.id)));
   $('#co').innerHTML=`<h1>Checkout</h1><div class="co"><form id="coF" class="box">
    ${PICKUP&&PICKUP.enabled?`<h3>Delivery</h3>
    <div class="dlv" role="radiogroup" aria-label="Delivery">
@@ -532,7 +536,7 @@ function renderCo(){
     <label class="${DELIV==='pickup'?'on':''}"><input type="radio" name="dlv" value="pickup" ${DELIV==='pickup'?'checked':''}><span><b>Free local pickup${PICKUP.area?' in '+esc(PICKUP.area):''}</b><span class="note">${PICKUP.hours?esc(PICKUP.hours)+'. ':''}We'll email you the pickup address right after you pay.</span></span></label>
    </div>`:''}
    <h3>Payment</h3>
-   <p>${isPk()?"You'll finish on our secure checkout, powered by Stripe, where you pay by card, Apple Pay or Google Pay. No shipping address needed.":"You'll finish on our secure checkout, powered by Stripe, where you enter your address and pay by card, Apple Pay or Google Pay. Final shipping and tax are shown there before you pay."}</p>
+   <p>${isPk()?"You'll finish on our secure checkout, powered by Stripe, where you pay by card, Apple Pay or Google Pay"+(ap?', or in 4 payments with Afterpay':'')+". No shipping address needed.":"You'll finish on our secure checkout, powered by Stripe, where you enter your address and pay by card, Apple Pay or Google Pay"+(ap?', or in 4 payments with Afterpay':'')+". Final shipping and tax are shown there before you pay."}</p>
    <button class="p" style="width:100%;margin-top:10px">Continue to secure checkout · ${money(t.tot)}</button>
    <p class="note" style="margin-top:10px">All sales are final. See our <a href="#returns">returns</a>, <a href="#shipping">shipping</a> and <a href="#privacy">privacy</a> policies.</p>
    <p class="note" id="coMsg" style="margin-top:10px"></p></form>
