@@ -545,6 +545,9 @@ $('#pager').onclick=e=>{const b=e.target.closest('[data-pg]');if(!b)return;pg=+b
 phoneMq.addEventListener('change',()=>{const now=perPage(),was=now===15?30:15;pg=Math.floor((pg-1)*was/now)+1;if(viewNow==='shop'){saveShop();renderShop()}});
 $('#pd').addEventListener('click',e=>{if(fromShop&&e.target.closest('a[href="#shop"]')){e.preventDefault();history.back()}});
 
+/* US rules: online clothing listings must say where the item is made. The owner confirmed 2026-12-31 that all clothes are made outside the USA; set p.origin on an item to override. */
+const CLOTHES=['Dresses','Tops','Jackets','Pants','Skirts','Sets','Jumpsuits','Corsets','Collars'];
+const origin=p=>p.origin||(CLOTHES.includes(p.category)||/apron/i.test(p.name)?'Imported':'');
 let sel={};
 function drawProduct(id){
   const p=byId(id);
@@ -558,6 +561,7 @@ function drawProduct(id){
   $('#pd').innerHTML=`<p class="note"><a href="#shop">Shop</a> / ${esc(p.category||'')}</p><div class="pd"><div><div class="ph">${G.length?`<img src="${esc(G[sel.i])}" alt="${esc(p.name)}, photo ${sel.i+1} of ${G.length}">`:pic(p)}</div>${G.length>1?`<div class="thumbs">${G.map((g,k)=>`<button data-gi="${k}" class="${k===sel.i?'on':''}" aria-label="Show photo ${k+1}"${k===sel.i?' aria-current="true"':''}><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}<p class="ainote" style="margin-top:10px">Some pictures may show an AI-generated model. Look, fit and tiny details can differ, so please check every photo and the measurements.</p></div><div>
    <h1>${esc(p.name)}</h1><div class="price" style="font-size:22px">${money(pr)}${ca>pr?`<s>${money(ca)}</s>`:''}</div>
    <p style="white-space:pre-line">${esc(p.desc||'')}</p>
+   ${origin(p)?`<p class="note"><b>Origin:</b> ${esc(origin(p))}</p>`:''}
    ${V.length?`<div class="lab">${esc(p.vlabel||'Option')}</div><div class="opts" role="group" aria-label="${esc(p.vlabel||'Option')}">${V.map(x=>`<button class="opt${x.name===sel.v?' on':''}" data-sv="${esc(x.name)}" aria-pressed="${x.name===sel.v}" ${x.stock<=0?'data-so="1"':''}>${x.stock<=0?`<s>${esc(x.name)}</s><small>Sold out</small>`:esc(x.name)}</button>`).join('')}</div>`:''}
    ${p.colors?.length?`<div class="lab">Color</div><div class="opts" role="group" aria-label="Color">${p.colors.map(c=>`<button class="opt${c===sel.color?' on':''}" data-sc="${esc(c)}" aria-pressed="${c===sel.color}">${esc(c)}</button>`).join('')}</div>`:''}
    ${p.sizes?.length?`<div class="lab">Size</div><div class="opts" role="group" aria-label="Size">${p.sizes.map(s=>`<button class="opt${s===sel.size?' on':''}" data-ss="${esc(s)}" aria-pressed="${s===sel.size}">${esc(s)}</button>`).join('')}</div>`:''}
