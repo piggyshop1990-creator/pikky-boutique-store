@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pikky Boutique store</title>
 <meta name="claude:search" content="An online boutique storefront with a shop, product pages with size and colour options, a cart, a checkout with discount codes and shipping, and an owner admin for products, orders, discounts and store settings. Rose and plum fashion styling with an illustrated clothing rail. Similar to a Shopify-style e-commerce store and dashboard.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+/* Fonts are served from this site, so visitors' browsers never contact Google. */
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"DM Sans";src:url(fonts/dm-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Playfair Display";src:url(fonts/playfair-display-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#1a1019);--ink:light-dark(#1d1420,#f7eaf0);--mute:light-dark(#6d5a68,#c5adbb);
---rose:#e8517a;--roseInk:#ffffff;--blush:light-dark(#fde6ee,#2b1826);--plum:light-dark(#3b1f3a,#f3b6c9);
+--rose:#c62f5d;--roseT:light-dark(#c62f5d,#f58aa9);--roseInk:#ffffff;--blush:light-dark(#fde6ee,#2b1826);--plum:light-dark(#3b1f3a,#f3b6c9);
 --line:light-dark(#ecd9e1,#3e2a3a);--card:light-dark(#ffffff,#231522);--ok:#1f8a5b;--bad:#c0392b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -26,7 +28,7 @@ button.p{background:var(--rose);color:var(--roseInk);border-color:var(--rose);fo
 button.d{background:var(--plum);color:var(--bg);border-color:var(--plum);font-weight:700}
 button.x{background:none;border:0;padding:0 10px;color:var(--mute)}
 button:disabled{opacity:.5;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+:focus-visible{outline:3px solid var(--roseT);outline-offset:2px}
 input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 12px}
 textarea{min-height:90px}
 label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:10px 0 4px}
@@ -39,9 +41,9 @@ label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:10px
 header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);flex-wrap:wrap}
 .logo{font-family:"Playfair Display",serif;font-size:26px;font-weight:700;text-decoration:none;margin-right:auto}
-.logo b{color:var(--rose)}
+.logo b{color:var(--roseT)}footer .logo b{color:inherit}
 nav a{text-decoration:none;padding:10px;font-weight:500}
-nav a.on{color:var(--rose)}
+nav a.on{color:var(--roseT)}
 .cartb{position:relative}
 .cartb span{position:absolute;top:-6px;right:-6px;background:var(--rose);color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
 .hero{background:var(--rose);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
@@ -100,8 +102,8 @@ nav a.on{color:var(--rose)}
 .collage .px{position:absolute;left:8px;bottom:8px;background:#fff;color:#c8102e;font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px}
 .hsb{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#3b1f3a;font-size:28px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:2;padding:0}
 .hsb.prev{left:12px}.hsb.next{right:12px}
-.dots{position:absolute;left:0;right:0;bottom:14px;pointer-events:none;display:flex;justify-content:center;gap:8px;z-index:2}
-.dots button{pointer-events:auto;width:10px;height:10px;border-radius:50%;border:2px solid #fff;background:transparent;padding:0;cursor:pointer}.dots button.on{background:#fff}
+.dots{position:absolute;left:0;right:0;bottom:14px;pointer-events:none;display:flex;justify-content:center;gap:2px;z-index:2}
+.dots button{pointer-events:auto;width:24px;height:24px;min-height:0;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}.dots button::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:#0006;box-shadow:0 0 0 1px #0008}.dots button.on::before{background:#fff}
 .colhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 @media(max-width:760px){.promo{grid-template-columns:1fr;min-height:0;padding-bottom:48px}.hsb{display:none}}
 @media (prefers-reduced-motion:reduce){.hs .slide.on{animation:none}}
@@ -138,10 +140,18 @@ nav a.on{color:var(--rose)}
 .pc{text-decoration:none;display:block}
 .pc .ph{aspect-ratio:4/5;background:var(--blush);border-radius:18px;overflow:hidden;display:grid;place-items:center;position:relative}
 .pc .ph img,.pc .ph svg{width:100%;height:100%;object-fit:cover}
-.pc.so .ph img,.pc.so .ph svg{opacity:.45;filter:grayscale(.7)}.pc.so .tag{background:#555}.sonote{font-size:12px;color:#8a2a4a;font-weight:600;margin:2px 0}.opt[data-so]{opacity:.55}.opt[data-so] s{text-decoration:line-through}.opt[data-so] small{font-size:11px;font-weight:700;margin-left:4px;text-transform:uppercase}
+.pc.so .ph img,.pc.so .ph svg{opacity:.45;filter:grayscale(.7)}.pc.so .tag{background:#555;color:#fff}.sonote{font-size:12px;color:light-dark(#8a2a4a,#f3b6c9);font-weight:600;margin:2px 0}.opt[data-so]{color:var(--mute)}.opt.on[data-so]{color:var(--bg)}.opt[data-so] s{text-decoration:line-through}.opt[data-so] small{font-size:11px;font-weight:700;margin-left:4px;text-transform:uppercase}
 .tag{position:absolute;top:10px;left:10px;background:var(--plum);color:var(--bg);font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
 .pc h3{font-family:"DM Sans",sans-serif;font-size:17px;font-weight:500;margin:10px 0 2px}
 .price{font-weight:700}.price s{color:var(--mute);font-weight:400;margin-left:6px}
+.skip{position:absolute;left:12px;top:-80px;z-index:70;background:var(--plum);color:var(--bg);padding:12px 18px;border-radius:0 0 12px 12px}.skip:focus{top:0}
+main:focus{outline:none}
+.ann .mb{position:absolute;right:0;top:0;bottom:0;min-height:0;min-width:44px;padding:0 12px;border:0;border-radius:0;background:var(--plum);color:var(--bg);font-size:13px;font-weight:700}
+.ann .mb:focus-visible{outline-color:var(--bg);outline-offset:-4px}
+.still .ann .mq{animation-play-state:paused}
+.lab{font-size:14px;font-weight:500;color:var(--mute);margin:10px 0 4px}
+.ainote{font-size:14px;color:var(--mute);margin:0 0 14px}
+.final{font-size:19px;font-weight:700;margin:12px 0 4px}
 .empty{border:2px dashed var(--line);border-radius:20px;padding:40px 20px;text-align:center;color:var(--mute)}
 .pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
 .pd .ph{aspect-ratio:4/5;background:var(--blush);border-radius:22px;overflow:hidden}
@@ -186,7 +196,7 @@ th{font-size:14px;color:var(--mute);font-weight:500}
 .st.paid{background:#fde6ee;color:#a3204a}.st.shipped{background:#e3f1ff;color:#1d5a9a}.st.delivered{background:#e2f5ea;color:#1f6b45}.st.cancelled{background:#eee;color:#666}
 footer{background:var(--plum);color:var(--bg)}
 footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
-footer a{display:block;padding:4px 0;text-decoration:none;opacity:.85}
+footer a{display:block;padding:4px 0;text-decoration:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--plum);color:var(--bg);padding:12px 20px;border-radius:999px;z-index:60;display:none}
 .view{display:none}.view.on{display:block}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
@@ -196,14 +206,15 @@ body.static [data-n=admin],body.static .band:has(>.wrap>#nl){display:none!import
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<a class="skip" href="#main" id="skip">Skip to main content</a>
 <div class="ann" id="ann">Free shipping on orders over $75</div>
 <header><div class="wrap">
   <a class="logo" href="#home" id="logo">Pikky <b>Boutique</b></a>
-  <nav><a href="#home" data-n="home">Home</a><a href="#shop" data-n="shop">Shop</a><a href="#about" data-n="about">About</a><a href="#admin" data-n="admin">Admin</a></nav>
-  <button class="cartb" id="cartBtn" aria-label="Open cart">Cart <span id="cartN">0</span></button>
+  <nav aria-label="Main"><a href="#home" data-n="home">Home</a><a href="#shop" data-n="shop">Shop</a><a href="#about" data-n="about">About</a><a href="#admin" data-n="admin">Admin</a></nav>
+  <button class="cartb" id="cartBtn">Cart <span id="cartN">0</span></button>
 </div></header>
 
-<main>
+<main id="main" tabindex="-1">
 <section class="view" id="v-home">
   <div class="hs" id="hs" aria-roledescription="carousel" aria-label="Featured"><div id="promos" style="display:contents"></div><div class="hero band slide" data-k="video"><div class="wrap" style="display:contents">
     <div>
@@ -211,18 +222,19 @@ body.static [data-n=admin],body.static .band:has(>.wrap>#nl){display:none!import
       <p id="heroS">Dresses, knits and little extras picked by hand. Each piece is one of a kind.</p>
       <button onclick="location.hash='shop'">Shop the collection</button>
     </div>
-    <div class="hvid"><video src="video/banner.mp4" poster="video/poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Pikky Boutique pieces worn by models"></video></div>
+    <div class="hvid"><video src="video/banner.mp4" poster="video/poster.jpg" muted loop playsinline preload="auto" aria-label="Pikky Boutique pieces worn by models"></video></div>
   </div></div>
   <button class="hsb prev" id="hsPrev" aria-label="Previous banner">&#8249;</button><button class="hsb next" id="hsNext" aria-label="Next banner">&#8250;</button>
   <div class="dots" id="hsDots"></div></div>
+  <p class="ainote wrap" style="padding:10px max(5vw,16px) 0;margin-bottom:0">Some pictures show AI-generated models. The pieces we sell are real.</p>
   <div class="xmas" id="xmas" hidden></div>
   <div class="band" id="catSec"><div class="wrap"><h2>Shop by category</h2><div class="cats" id="cats2"></div></div></div>
   <div class="band"><div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2>Just in</h2><a href="#shop">View all</a></div>
     <div class="grid" id="feat"></div>
   </div></div>
-  <div class="band" style="background:#eef3fa"><div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><h2 style="margin-bottom:4px">The Hmong Story lookbook</h2><p class="note" style="margin:0">Hand-stitched denim for the holidays and every day after.</p></div><a href="#shop-story">Shop the collection</a></div>
+  <div class="band" style="background:light-dark(#eef3fa,#17202e)"><div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><h2 style="margin-bottom:4px">The Hmong Story lookbook</h2><p class="note" style="margin:0">Hand-stitched denim for every day.</p></div><a href="#shop-story">Shop the collection</a></div>
     <div class="look" id="look" style="margin-top:18px"></div>
   </div></div>
   <div class="band" id="giftSec"><div class="wrap"><h2>Gifts by price</h2><div class="pbands" id="pbands"></div></div></div>
@@ -247,6 +259,7 @@ body.static [data-n=admin],body.static .band:has(>.wrap>#nl){display:none!import
     <div class="chips" id="cats"></div>
     <select id="sort" aria-label="Sort" style="max-width:200px"><option value="new">Newest</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option></select>
   </div>
+  <p class="ainote">Some pictures show AI-generated models. The pieces we sell are real.</p>
   <div class="grid" id="list" tabindex="-1"></div>
   <nav class="pager" id="pager" aria-label="Pages of items" hidden></nav>
 </div></section>
@@ -267,11 +280,12 @@ body.static [data-n=admin],body.static .band:has(>.wrap>#nl){display:none!import
     <p>Shipping insurance is not included.</p>
     <p>If local pickup is offered at checkout, it is free. We email you the pickup address right after you pay.</p>
     <p>Pre-order items ship 20 to 25 business days after purchase.</p>
-    <p>We email you when your order ships.</p></div>
+    <p>We email you when your order ships. If we cannot ship within the time we gave you, or within 30 days when no time was given, we will tell you. You can then agree to wait or cancel for a full refund.</p></div>
   <div class="pol" id="p-returns"><h1>Returns and refunds</h1>
     <p><b>All sales are final. We do not accept returns, refunds or exchanges.</b></p>
     <p>Many of our pieces are handmade and one of a kind, so please check the measurements in each listing before you buy. If you have a question about sizing or an item, email us before you order.</p>
-    <p>If something you paid for turns out to be out of stock, we refund that item to your original payment method.</p></div>
+    <p>If something you paid for turns out to be out of stock, we refund that item to your original payment method.</p>
+    <p>This policy does not take away any rights the law gives you.</p></div>
   <div class="pol" id="p-privacy"><h1>Privacy</h1>
     <p>We collect only what we need to sell and send your order.</p>
     <h3>What we collect</h3>
@@ -280,13 +294,46 @@ body.static [data-n=admin],body.static .band:has(>.wrap>#nl){display:none!import
     <h3>How we use it</h3>
     <p>We use it to fill your order, email you about it, answer your questions, handle refunds and keep sales records.</p>
     <h3>Who helps us</h3>
-    <p>These companies process information for us so the shop can run: Stripe (payments), Supabase (order database), Shippo and the shipping carrier (labels and delivery), Google (email and page fonts) and our website host. We do not sell your information.</p>
+    <p>These companies process information for us so the shop can run: Stripe (payments), Supabase (order database), Shippo and the shipping carrier (labels and delivery), Google (email) and GitHub (website hosting). Like any website, our host and database can see the internet address of a device that opens the shop. We do not sell or rent your information.</p>
     <h3>On your device</h3>
-    <p>Your cart is saved in your own browser so it is still there when you come back. This website has no advertising trackers.</p>
+    <p>Your cart is saved in your own browser. This website has no advertising or analytics trackers. See <a href="#cookies">Cookies</a>.</p>
     <h3>Your choices</h3>
-    <p>Email us to see, correct or delete your information. We may need to keep some sales records for taxes.</p></div>
+    <p>Email us to see, correct or delete your information. We may need to keep some sales records for taxes.</p>
+    <h3>Children</h3>
+    <p>This shop is for adults. We do not knowingly collect information from children under 13.</p>
+    <p class="note">Last updated December 31, 2026</p></div>
+  <div class="pol" id="p-cookies"><h1>Cookies</h1>
+    <p>This website does not use advertising or analytics cookies, so there is nothing to accept or decline.</p>
+    <h3>What we save in your browser</h3>
+    <p>We save two things so the shop works: what is in your cart, and whether you chose shipping or local pickup. They stay on your device until you clear your browser data.</p>
+    <h3>At checkout</h3>
+    <p>You pay on a page run by Stripe. Stripe uses its own cookies there to process payments and prevent fraud. See <a href="https://stripe.com/legal/cookies-policy" target="_blank" rel="noopener">Stripe's cookie policy</a>.</p>
+    <p class="note">Last updated December 31, 2026</p></div>
+  <div class="pol" id="p-terms"><h1>Terms and conditions</h1>
+    <p>These terms apply when you use this website or buy from Pikky Boutique, a small shop in Minnesota, USA. By placing an order you agree to them.</p>
+    <h3>Our items</h3>
+    <p>Many pieces are handmade or vintage, so small differences in stitching, color and size are normal. Colors can look different on your screen. Please check the measurements in each listing. "Silver-tone" and "silver-plated" jewelry is not solid silver.</p>
+    <h3>Pictures</h3>
+    <p>Some pictures on this website show AI-generated models. They are there to give you an idea of the style. Fit and tiny details can differ from the real item.</p>
+    <h3>Prices and orders</h3>
+    <p>Prices are in US dollars. Most items have only one in stock. If an item sells out before we can fill your order, or a price was clearly a mistake, we may cancel that item and refund you in full.</p>
+    <h3>Payment and delivery</h3>
+    <p>Stripe processes your payment. We ship within the United States. See <a href="#shipping">Shipping</a>.</p>
+    <h3>Returns</h3>
+    <p>All sales are final. See <a href="#returns">Returns and refunds</a>.</p>
+    <h3>Our content</h3>
+    <p>Please do not copy the photos, videos and text on this website for business use without asking us first. If you believe something here uses your work without permission, email us and we will look into it.</p>
+    <h3>The law</h3>
+    <p>Minnesota law applies to these terms. Nothing here takes away rights that the law gives you and that cannot be waived.</p>
+    <p class="note">Last updated December 31, 2026</p></div>
+  <div class="pol" id="p-accessibility"><h1>Accessibility</h1>
+    <p>We want everyone to be able to shop here. We work on readable colors, picture descriptions, and pages that can be used with a keyboard or a screen reader.</p>
+    <p>If something on this website is hard for you to use, email us and tell us which page. We will help you with your order and work on fixing the problem.</p></div>
+  <div class="pol" id="p-contact"><h1>Contact us</h1>
+    <p><b>Pikky Boutique</b><br>Minnesota, USA</p>
+    <p>Email is the best way to reach us about an order, sizing, your information or anything on this website.</p></div>
   <p class="note">Questions? Email <a class="cmail"></a></p>
-  <p class="note"><a href="#shipping">Shipping</a> &middot; <a href="#returns">Returns</a> &middot; <a href="#privacy">Privacy</a></p>
+  <p class="note"><a href="#shipping">Shipping</a> &middot; <a href="#returns">Returns</a> &middot; <a href="#terms">Terms</a> &middot; <a href="#privacy">Privacy</a> &middot; <a href="#cookies">Cookies</a></p>
 </div></section>
 
 <section class="view band" id="v-admin"><div class="wrap">
@@ -302,10 +349,11 @@ body.static [data-n=admin],body.static .band:has(>.wrap>#nl){display:none!import
 <footer class="band"><div class="wrap">
   <div><div class="logo" style="color:inherit">Pikky Boutique</div><p style="opacity:.85" id="ftxt">Small-batch fashion, picked with care.</p></div>
   <div><b>Shop</b><a href="#shop">All products</a><a href="#about">About</a></div>
-  <div><b>Help</b><a href="#shipping">Shipping</a><a href="#returns">Returns: all sales final</a><a href="#privacy">Privacy</a><a href="#about">Contact</a></div>
+  <div><b>Help</b><a href="#shipping">Shipping</a><a href="#returns">Returns: all sales final</a><a href="#contact">Contact</a><a href="#accessibility">Accessibility</a></div>
+  <div><b>Legal</b><a href="#terms">Terms and conditions</a><a href="#privacy">Privacy</a><a href="#cookies">Cookies</a></div>
 </div></footer>
 
-<div class="drawer" id="drawer"><div class="sh" id="drawerSh"></div><div class="pn" role="dialog" aria-label="Cart">
+<div class="drawer" id="drawer"><div class="sh" id="drawerSh"></div><div class="pn" role="dialog" aria-modal="true" aria-label="Your cart">
   <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Your cart</h2><button class="x" id="drawerX" aria-label="Close cart">Close</button></div>
   <div id="cartList"></div>
   <div class="sum" id="cartSum"></div>
@@ -368,10 +416,10 @@ function totals(){
 }
 function sumHTML(t){return `<div><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.disc?`<div><span>Discount (${esc(applied.code)})</span><span>−${money(t.disc)}</span></div>`:''}<div><span>${isPk()?'Local pickup':'Shipping'}</span><span>${t.ship?money(t.ship):'Free'}</span></div>${t.tax?`<div><span>Tax</span><span>${money(t.tax)}</span></div>`:''}<div class="tot"><span>Total</span><span>${money(t.tot)}</span></div>`}
 
-function renderCart(){
+function drawCart(){
   cart=cart.filter(l=>byId(l.id)||!P.length);
   $('#cartN').textContent=cart.reduce((s,l)=>s+l.q,0);
-  $('#cartList').innerHTML=cart.length?cart.map((l,i)=>{const p=byId(l.id);if(!p)return'';return `<div class="li"><div class="th">${pic(p)}</div><div><b>${esc(p.name)}</b><div class="note">${esc(lDesc(l))}</div><div class="qty"><button data-cq="${i}" data-d="-1" aria-label="Fewer">−</button><b>${l.q}</b><button data-cq="${i}" data-d="1" aria-label="More">+</button></div></div><div style="text-align:right">${money(lp(p,l)*l.q)}<br><button class="x" data-rm="${i}">Remove</button></div></div>`}).join(''):'<div class="empty">Your cart is empty.</div>';
+  $('#cartList').innerHTML=cart.length?cart.map((l,i)=>{const p=byId(l.id);if(!p)return'';return `<div class="li"><div class="th">${pic(p)}</div><div><b>${esc(p.name)}</b><div class="note">${esc(lDesc(l))}</div><div class="qty"><button data-cq="${i}" data-d="-1" aria-label="One fewer ${esc(p.name)}">−</button><b>${l.q}</b><button data-cq="${i}" data-d="1" aria-label="One more ${esc(p.name)}">+</button></div></div><div style="text-align:right">${money(lp(p,l)*l.q)}<br><button class="x" data-rm="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div></div>`}).join(''):'<div class="empty">Your cart is empty.</div>';
   $('#cartSum').innerHTML=cart.length?sumHTML(totals()):'';
   $('#toCo').disabled=!cart.length;
   const fs=+S.freeOver-totals().sub;
@@ -381,7 +429,13 @@ document.addEventListener('click',e=>{
   const q=e.target.closest('[data-cq]');if(q){const l=cart[+q.dataset.cq];const p=byId(l.id);l.q=Math.max(1,Math.min(l.q+ +q.dataset.d,p?ls(p,l):99));saveCart();if(location.hash==='#checkout')renderCo();return}
   const r=e.target.closest('[data-rm]');if(r){cart.splice(+r.dataset.rm,1);saveCart();if(location.hash==='#checkout')renderCo();return}
 });
-const openCart=o=>$('#drawer').classList.toggle('open',o);
+const renderCart=(...a)=>keepFocus(drawCart)(...a),renderCo=(...a)=>keepFocus(drawCo)(...a),renderProduct=(...a)=>keepFocus(drawProduct)(...a),renderShop=(...a)=>keepFocus(drawShop)(...a);
+let cartFrom=null;
+const openCart=o=>{const d=$('#drawer'),was=d.classList.contains('open');if(o===was)return;d.classList.toggle('open',o);if(o){cartFrom=document.activeElement;$('#drawerX').focus()}else if(cartFrom){(cartFrom.isConnected&&cartFrom!==document.body?cartFrom:$('#cartBtn')).focus({preventScroll:true});cartFrom=null}};
+$('#drawer').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...$('#drawer').querySelectorAll('button:not(:disabled),a[href]')],a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+$('#skip').onclick=e=>{e.preventDefault();$('#main').focus()};
+/* Screens are redrawn after a tap, so put keyboard focus back on the same control. */
+const keepFocus=fn=>(...a)=>{const el=document.activeElement;let q='';if(el&&el!==document.body){if(el.id)q='#'+CSS.escape(el.id);else if(el.name==='dlv')q=`[name=dlv][value=${el.value}]`;else for(const k of ['data-sv','data-sc','data-ss','data-gi','data-cat','data-rm'])if(el.hasAttribute(k))q=`[${k}="${CSS.escape(el.getAttribute(k))}"]`;if(el.dataset.cq)q=`[data-cq="${el.dataset.cq}"][data-d="${el.dataset.d}"]`}fn(...a);if(q&&!el.isConnected){const n=$(q);if(n&&!n.disabled)n.focus({preventScroll:true});else if($('#drawer').classList.contains('open'))$('#drawerX').focus()}};
 $('#cartBtn').onclick=()=>openCart(true);$('#drawerX').onclick=$('#drawerSh').onclick=()=>openCart(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')openCart(false)});
 $('#toCo').onclick=()=>{openCart(false);location.hash='checkout'};
@@ -397,6 +451,9 @@ function renderHome(){
 }
 
 
+/* One button stops everything that moves by itself: the top bar, the banners and the videos. */
+let still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setStill(on){still=on;document.body.classList.toggle('still',on);const b=$('#mb');b.textContent=on?'Play':'Pause';b.setAttribute('aria-label',on?'Play moving banners and videos':'Pause moving banners and videos');if($('#hs .slide.on'))hsGo(hsI)}
 let xmT=null;
 function renderSections(){
   const L=live().filter(p=>okImg(p.img)),inS=L.filter(p=>(p.stock||0)>0);
@@ -410,7 +467,7 @@ function renderSections(){
   $('#lastSec').hidden=!l1.length;$('#last1').innerHTML=l1.map(card).join('');
   $('#storyT').textContent=S.story||'';
   const R=String(S.reviews||'').split('\n').map(r=>r.split('|').map(x=>x.trim())).filter(r=>r[0]&&r[1]);
-  $('#revSec').hidden=!R.length;$('#revs').innerHTML=R.map(([n,q])=>`<div class="rev"><div class="st" aria-label="5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>&ldquo;${esc(q)}&rdquo;</p><b>${esc(n)}</b></div>`).join('');
+  $('#revSec').hidden=!R.length;$('#revs').innerHTML=R.map(([n,q])=>`<div class="rev"><p>&ldquo;${esc(q)}&rdquo;</p><b>${esc(n)}</b></div>`).join('');
   const h=v=>String(v||'').trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?(instagram|tiktok)\.com\/@?/i,'').replace(/\/.*$/,'');
   const ig=h(S.ig),tt=h(S.tiktok),link=ig?`https://www.instagram.com/${encodeURIComponent(ig)}/`:tt?`https://www.tiktok.com/@${encodeURIComponent(tt)}`:'';
   $('#socSec').hidden=!link;
@@ -426,8 +483,10 @@ function xmasTick(){
   el.hidden=false;el.innerHTML=`&#127876; Order by <b>${d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</b> for Christmas delivery &middot; <b>${dd}d ${hh}h ${mm}m</b> left`;
   xmT=setTimeout(xmasTick,30000);
 }
+/* Christmas banners, wording and the order-by promise show only until the shipBy date in settings. */
+const xmOn=()=>{const d=S.shipBy&&new Date(S.shipBy+'T23:59:59'),n=new Date();return !!d&&!isNaN(d)&&n<=d&&d-n<60*864e5};
 const GIFTCATS=['Jewelry','Necklaces','Bracelets','Bags','Wallets','Collars'];
-const COLS={sale:{t:'On sale',f:L=>L.filter(p=>+p.compareAt>+p.price)},new:{t:'New arrivals',f:L=>[...L].sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,16)},gifts:{t:'Christmas gifts',f:L=>L.filter(p=>GIFTCATS.includes(p.category))},u50:{t:'Gifts under $50',f:L=>L.filter(p=>+p.price<50)},u100:{t:'Gifts under $100',f:L=>L.filter(p=>+p.price<100)},last1:{t:'Only 1 left',f:L=>L.filter(p=>+p.stock===1)},story:{t:'The Hmong Story Collection',f:L=>L.filter(p=>/^Hmong Story/i.test(p.name||''))}};
+const COLS={sale:{t:'On sale',f:L=>L.filter(p=>+p.compareAt>+p.price)},new:{t:'New arrivals',f:L=>[...L].sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,16)},gifts:{get t(){return xmOn()?'Christmas gifts':'Gifts'},f:L=>L.filter(p=>GIFTCATS.includes(p.category))},u50:{t:'Gifts under $50',f:L=>L.filter(p=>+p.price<50)},u100:{t:'Gifts under $100',f:L=>L.filter(p=>+p.price<100)},last1:{t:'Only 1 left',f:L=>L.filter(p=>+p.stock===1)},story:{t:'The Hmong Story Collection',f:L=>L.filter(p=>/^Hmong Story/i.test(p.name||''))}};
 let col='',hsI=0,hsT=null;
 function renderPromos(){
   const L=live().filter(p=>okImg(p.img));
@@ -448,14 +507,14 @@ function renderPromos(){
   const xph=(a,c,o)=>`<div class="ph ${c}">${a.map((p,j)=>{const big=c==='l'?j===1:j===0,r=[-4,2,-2,4][o+j];return `<span class="fr ${big?'f':'s'}" style="--i:${o+j};--r:${r}deg"><span class="in"><img src="${esc(p.img)}" alt="${esc(p.name)}"><i class="sm"></i></span><b class="sp a" aria-hidden="true">&#10022;</b><b class="sp b" aria-hidden="true">&#10022;</b></span>`}).join('')}</div>`;
   const xmas=`<div class="slide bnr" data-k="xmas" role="group" aria-label="Merry Christmas from Pikky Boutique"><a class="xm" href="#shop-gifts">${xmG}${xph(xmP.slice(0,2),'l',0)}<div class="tx"><p class="me">Merry</p><h2>CHRISTMAS</h2><p>One-of-a-kind Hmong handmade outfits and gifts. Order by Dec 23 for Christmas delivery.</p><div class="ct"><span class="bt">Shop gifts</span><span class="sh">Flat $10 shipping, free over $250</span></div><span class="ws">pikkyboutiquemn.us.com</span></div>${xph(xmP.slice(2),'r',2)}</a></div>`;
   const xv=`<div class="slide bnr bvid xv" data-k="xmas" role="group" aria-label="Merry Christmas from Pikky Boutique. Hmong handmade gifts, order by Dec 23. Shop now"><a href="#shop-gifts"><video src="video/christmas.mp4" poster="video/christmas.jpg" muted loop playsinline preload="auto" aria-label="Merry Christmas video from Pikky Boutique"></video></a><button type="button" class="snd" aria-pressed="false" onclick="xvSnd(this)">🔇 Sound on</button></div>`;
-  $('#promos').innerHTML=ban.map(([k,h,t])=>k==='xmas'?xv:`<div class="slide bnr" data-k="${k}" role="group" aria-label="${t}"><a href="#${h}"><img src="banners/${k}.jpg" alt="${t}"${k==='main'||k==='xmas'?'':' loading="lazy"'}></a></div>`+(k==='new'?vid:'')).join('')+story;
+  $('#promos').innerHTML=ban.filter(([k])=>xmOn()||(k!=='xmas'&&k!=='gifts')).map(([k,h,t])=>k==='xmas'?xv:`<div class="slide bnr" data-k="${k}" role="group" aria-label="${t}"><a href="#${h}"><img src="banners/${k}.jpg" alt="${t}"${k==='main'||k==='xmas'?'':' loading="lazy"'}></a></div>`+(k==='new'?vid:'')).join('')+story;
   const n=$('#hs').querySelectorAll('.slide').length;if(hsI>=n)hsI=0;
   $('#hsDots').innerHTML=Array.from({length:n},(_,i)=>`<button aria-label="Banner ${i+1}" data-hs="${i}"></button>`).join('');
   hsGo(hsI);
 }
-function hsGo(i){const sl=[...$('#hs').querySelectorAll('.slide')];if(!sl.length)return;hsI=(i+sl.length)%sl.length;sl.forEach((e,k)=>e.classList.toggle('on',k===hsI));$('#hsDots').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===hsI));sl.forEach((e,k)=>e.querySelectorAll('.bvid video').forEach(v=>{if(k===hsI&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}));hsPlay()}
+function hsGo(i){const sl=[...$('#hs').querySelectorAll('.slide')];if(!sl.length)return;hsI=(i+sl.length)%sl.length;sl.forEach((e,k)=>e.classList.toggle('on',k===hsI));$('#hsDots').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('on',k===hsI));sl.forEach((e,k)=>e.querySelectorAll('video').forEach(v=>{if(k===hsI&&!still){v.currentTime=0;v.play().catch(()=>{})}else v.pause()}));hsPlay()}
 function xvSnd(b){const v=b.parentNode.querySelector('video');v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{});b.setAttribute('aria-pressed',String(!v.muted));b.textContent=v.muted?'🔇 Sound on':'🔊 Sound off'}
-function hsPlay(){clearTimeout(hsT);if(matchMedia('(prefers-reduced-motion: reduce)').matches||$('#hs').matches(':hover,:focus-within'))return;hsT=setTimeout(()=>{if(location.hash.slice(1)===''||location.hash==='#home')hsGo(hsI+1);else hsPlay()},hsI===0?11000:6000)}
+function hsPlay(){clearTimeout(hsT);if(still||$('#hs').matches(':hover,:focus-within'))return;hsT=setTimeout(()=>{if(location.hash.slice(1)===''||location.hash==='#home')hsGo(hsI+1);else hsPlay()},hsI===0?11000:6000)}
 $('#hsPrev').onclick=()=>hsGo(hsI-1);$('#hsNext').onclick=()=>hsGo(hsI+1);
 $('#hsDots').onclick=e=>{const b=e.target.closest('[data-hs]');if(b)hsGo(+b.dataset.hs)};
 $('#hs').addEventListener('mouseleave',hsPlay);$('#hs').addEventListener('focusout',hsPlay);
@@ -470,10 +529,10 @@ function pagerHTML(cur,pages,total){
   const nums=near.map((i,k)=>`${k&&i-near[k-1]>1?'<span aria-hidden="true">…</span>':''}<button data-pg="${i}" aria-label="Page ${i}"${i===cur?' aria-current="page"':''}>${i}</button>`).join('');
   return `<button class="nx" data-pg="${cur-1}"${cur===1?' disabled':''}>Previous</button>${nums}<button class="nx" data-pg="${cur+1}"${cur===pages?' disabled':''}>Next</button><p class="note">Showing ${(cur-1)*n+1}–${Math.min(cur*n,total)} of ${total} items</p>`;
 }
-function renderShop(){
+function drawShop(){
   const cs=['All',...new Set(live().map(p=>p.category).filter(Boolean))];
   if(!cs.includes(cat))cat='All';
-  $('#cats').innerHTML=cs.map(c=>`<button class="chip${c===cat?' on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  $('#cats').innerHTML=cs.map(c=>`<button class="chip${c===cat?' on':''}" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
   const q=$('#q').value.trim().toLowerCase(),so=$('#sort').value;
   const base=col&&COLS[col]?COLS[col].f(live()):live();
   $('#colHead').innerHTML=col&&COLS[col]?`<div class="colhead"><h2 style="margin:0">${COLS[col].t}</h2><button class="chip on" onclick="location.hash='shop'" aria-label="Show all products">${COLS[col].t} &times;</button></div>`:'';
@@ -489,8 +548,11 @@ $('#pager').onclick=e=>{const b=e.target.closest('[data-pg]');if(!b)return;pg=+b
 phoneMq.addEventListener('change',()=>{const now=perPage(),was=now===15?30:15;pg=Math.floor((pg-1)*was/now)+1;if(viewNow==='shop'){saveShop();renderShop()}});
 $('#pd').addEventListener('click',e=>{if(fromShop&&e.target.closest('a[href="#shop"]')){e.preventDefault();history.back()}});
 
+/* US rules: online clothing listings must say where the item is made. The owner confirmed 2026-12-31 that all clothes are made outside the USA; set p.origin on an item to override. */
+const CLOTHES=['Dresses','Tops','Jackets','Pants','Skirts','Sets','Jumpsuits','Corsets','Collars'];
+const origin=p=>p.origin||(CLOTHES.includes(p.category)||/apron/i.test(p.name)?'Imported':'');
 let sel={};
-function renderProduct(id){
+function drawProduct(id){
   const p=byId(id);
   if(!p){$('#pd').innerHTML='<div class="empty">That product could not be found. <a href="#shop">Back to shop</a></div>';return}
   const V=p.variants||[];
@@ -499,17 +561,18 @@ function renderProduct(id){
   const G=[p.img,...(p.imgs||[])].filter((x,k,a)=>okImg(x)&&a.indexOf(x)===k);if(sel.i>=G.length)sel.i=0;if(fresh){const vi=G.indexOf(V.find(x=>x.name===sel.v)?.img);if(vi>=0)sel.i=vi}
   const cv=V.find(x=>x.name===sel.v),pr=cv?cv.price:p.price,st=cv?cv.stock:p.stock,ca=cv?cv.compareAt:p.compareAt;
   const out=st<=0;
-  $('#pd').innerHTML=`<p class="note"><a href="#shop">Shop</a> / ${esc(p.category||'')}</p><div class="pd"><div><div class="ph">${G.length?`<img src="${esc(G[sel.i])}" alt="${esc(p.name)}">`:pic(p)}</div>${G.length>1?`<div class="thumbs">${G.map((g,k)=>`<button data-gi="${k}" class="${k===sel.i?'on':''}" aria-label="Photo ${k+1}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}</div><div>
+  $('#pd').innerHTML=`<p class="note"><a href="#shop">Shop</a> / ${esc(p.category||'')}</p><div class="pd"><div><div class="ph">${G.length?`<img src="${esc(G[sel.i])}" alt="${esc(p.name)}, photo ${sel.i+1} of ${G.length}">`:pic(p)}</div>${G.length>1?`<div class="thumbs">${G.map((g,k)=>`<button data-gi="${k}" class="${k===sel.i?'on':''}" aria-label="Show photo ${k+1}"${k===sel.i?' aria-current="true"':''}><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}<p class="ainote" style="margin-top:10px">Some pictures may show an AI-generated model. Look, fit and tiny details can differ, so please check every photo and the measurements.</p></div><div>
    <h1>${esc(p.name)}</h1><div class="price" style="font-size:22px">${money(pr)}${ca>pr?`<s>${money(ca)}</s>`:''}</div>
    ${!out&&apOk(pr,[p])?`<p class="note">Or pay in 4 with <b>Afterpay</b>: about ${money(pr/4)} every 2 weeks, interest-free. Choose it at checkout.</p>`:''}
    <p style="white-space:pre-line">${esc(p.desc||'')}</p>
-   ${V.length?`<label>${esc(p.vlabel||'Option')}</label><div class="opts">${V.map(x=>`<button class="opt${x.name===sel.v?' on':''}" data-sv="${esc(x.name)}" ${x.stock<=0?'data-so="1"':''}>${x.stock<=0?`<s>${esc(x.name)}</s><small>Sold out</small>`:esc(x.name)}</button>`).join('')}</div>`:''}
-   ${p.colors?.length?`<label>Colour</label><div class="opts">${p.colors.map(c=>`<button class="opt${c===sel.color?' on':''}" data-sc="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
-   ${p.sizes?.length?`<label>Size</label><div class="opts">${p.sizes.map(s=>`<button class="opt${s===sel.size?' on':''}" data-ss="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
-   <label>Quantity</label><div class="qty"><button id="qm" aria-label="Fewer">−</button><b>${sel.q}</b><button id="qp" aria-label="More">+</button></div>
+   ${origin(p)?`<p class="note"><b>Origin:</b> ${esc(origin(p))}</p>`:''}
+   ${V.length?`<div class="lab">${esc(p.vlabel||'Option')}</div><div class="opts" role="group" aria-label="${esc(p.vlabel||'Option')}">${V.map(x=>`<button class="opt${x.name===sel.v?' on':''}" data-sv="${esc(x.name)}" aria-pressed="${x.name===sel.v}" ${x.stock<=0?'data-so="1"':''}>${x.stock<=0?`<s>${esc(x.name)}</s><small>Sold out</small>`:esc(x.name)}</button>`).join('')}</div>`:''}
+   ${p.colors?.length?`<div class="lab">Color</div><div class="opts" role="group" aria-label="Color">${p.colors.map(c=>`<button class="opt${c===sel.color?' on':''}" data-sc="${esc(c)}" aria-pressed="${c===sel.color}">${esc(c)}</button>`).join('')}</div>`:''}
+   ${p.sizes?.length?`<div class="lab">Size</div><div class="opts" role="group" aria-label="Size">${p.sizes.map(s=>`<button class="opt${s===sel.size?' on':''}" data-ss="${esc(s)}" aria-pressed="${s===sel.size}">${esc(s)}</button>`).join('')}</div>`:''}
+   <div class="lab">Quantity</div><div class="qty"><button id="qm" aria-label="One fewer">−</button><b>${sel.q}</b><button id="qp" aria-label="One more">+</button></div>
    <p class="note">${out?'Sold out':st===1?'One of a kind: only 1 left':st<=5?`Only ${st} left`:'In stock'}</p>
    <button class="p" id="add" ${out?'disabled':''} style="width:100%">${out?'Sold out':'Add to cart'}</button>
-   <p class="note">${+S.freeOver>0?`Free shipping over ${money(S.freeOver)}.`:`Flat ${money(S.ship)} shipping.`}</p></div></div>`;
+   <p class="note">${+S.freeOver>0?`Free shipping over ${money(S.freeOver)}.`:`Flat ${money(S.ship)} shipping.`}</p><p class="note"><b>All sales are final.</b> <a href="#returns">Return policy</a></p></div></div>`;
   $('#pd').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{sel.color=b.dataset.sc;renderProduct(id)});
   $('#pd').querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{sel.v=b.dataset.sv;sel.q=1;const vi=G.indexOf(V.find(x=>x.name===sel.v)?.img);if(vi>=0)sel.i=vi;renderProduct(id)});
   $('#pd').querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{sel.i=+b.dataset.gi;renderProduct(id)});
@@ -526,21 +589,22 @@ const SHOP_VARIANTS={"p10946012414111":62916337598623,"p10946012446879":62916337
 function shipNote(){const t=totals();const sub=t.sub-t.disc;const ship=+S.freeOver>0&&sub>=+S.freeOver?0:+S.ship;return ship?money(ship)+(+S.freeOver>0?', free over '+money(S.freeOver):''):'Free shipping'}
 /* Local pickup: on/off and the area come from the checkout function; the street address is only emailed after payment. */
 fetch(SB_URL+'/functions/v1/checkout').then(r=>r.json()).then(j=>{PICKUP=j.pickup||null;if(!(PICKUP&&PICKUP.enabled))DELIV='ship';renderCart();if(location.hash==='#checkout'&&$('#coF'))renderCo()}).catch(()=>{DELIV='ship'});
-function renderCo(){
+function drawCo(){
   if(!cart.length){$('#co').innerHTML='<div class="empty"><h3>Your cart is empty</h3><a href="#shop">Keep shopping</a></div>';return}
   const t=totals(),ap=apOk(t.tot,cart.map(l=>byId(l.id)));
   $('#co').innerHTML=`<h1>Checkout</h1><div class="co"><form id="coF" class="box">
-   ${PICKUP&&PICKUP.enabled?`<h3>Delivery</h3>
+   ${PICKUP&&PICKUP.enabled?`<h2 style="font-size:20px">Delivery</h2>
    <div class="dlv" role="radiogroup" aria-label="Delivery">
     <label class="${DELIV==='ship'?'on':''}"><input type="radio" name="dlv" value="ship" ${DELIV==='ship'?'checked':''}><span><b>Ship to me</b><span class="note">${shipNote()}</span></span></label>
     <label class="${DELIV==='pickup'?'on':''}"><input type="radio" name="dlv" value="pickup" ${DELIV==='pickup'?'checked':''}><span><b>Free local pickup${PICKUP.area?' in '+esc(PICKUP.area):''}</b><span class="note">${PICKUP.hours?esc(PICKUP.hours)+'. ':''}We'll email you the pickup address right after you pay.</span></span></label>
    </div>`:''}
-   <h3>Payment</h3>
-   <p>${isPk()?"You'll finish on our secure checkout, powered by Stripe, where you pay by card, Apple Pay or Google Pay"+(ap?', or in 4 payments with Afterpay':'')+". No shipping address needed.":"You'll finish on our secure checkout, powered by Stripe, where you enter your address and pay by card, Apple Pay or Google Pay"+(ap?', or in 4 payments with Afterpay':'')+". Final shipping and tax are shown there before you pay."}</p>
+   <h2 style="font-size:20px">Payment</h2>
+   <p>${isPk()?"You'll finish on our secure checkout, powered by Stripe, where you pay by card, Apple Pay or Google Pay"+(ap?', or in 4 payments with Afterpay':'')+". No shipping address needed.":"You'll finish on our secure checkout, powered by Stripe, where you enter your address and pay by card, Apple Pay or Google Pay"+(ap?', or in 4 payments with Afterpay':'')+". The full total is shown there before you pay."}</p>
+   <p class="final">All sales are final. No returns, refunds or exchanges.</p>
    <button class="p" style="width:100%;margin-top:10px">Continue to secure checkout · ${money(t.tot)}</button>
-   <p class="note" style="margin-top:10px">All sales are final. See our <a href="#returns">returns</a>, <a href="#shipping">shipping</a> and <a href="#privacy">privacy</a> policies.</p>
+   <p class="note" style="margin-top:10px">By continuing you agree to our <a href="#terms">terms</a> and <a href="#returns">return policy</a>. See also <a href="#shipping">shipping</a> and <a href="#privacy">privacy</a>.</p>
    <p class="note" id="coMsg" style="margin-top:10px"></p></form>
-   <div class="box"><h3>Order summary</h3>${cart.map(l=>{const p=byId(l.id);return p?`<div class="li"><div class="th">${pic(p)}</div><div><b>${esc(p.name)}</b> × ${l.q}<div class="note">${esc(lDesc(l))}</div></div><div>${money(lp(p,l)*l.q)}</div></div>`:''}).join('')}
+   <div class="box"><h2 style="font-size:20px">Order summary</h2>${cart.map(l=>{const p=byId(l.id);return p?`<div class="li"><div class="th">${pic(p)}</div><div><b>${esc(p.name)}</b> × ${l.q}<div class="note">${esc(lDesc(l))}</div></div><div>${money(lp(p,l)*l.q)}</div></div>`:''}).join('')}
    <form id="dF" class="tools" style="margin:14px 0"><input id="dC" placeholder="Discount code" aria-label="Discount code" style="max-width:none;flex:1" value="${esc(applied?.code||'')}"><button>Apply</button></form>
    <div class="sum">${sumHTML(t)}</div></div></div>`;
   $('#co').querySelectorAll('input[name=dlv]').forEach(r=>r.onchange=()=>{DELIV=r.value;localStorage.setItem('pk_deliv',DELIV);renderCo();renderCart()});
@@ -643,7 +707,7 @@ async function saveSettings(o){
   applySettings();renderAdmin();
 }
 function applySettings(){
-  {const t=esc(S.announce||'');$('#ann').innerHTML=`<div class="mq" aria-hidden="true">${Array(8).fill(`<span>${t}</span>`).join('')}</div><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${t}</span>`}$('#ann').style.display=S.announce?'':'none';
+  {const t=esc(S.announce||'');$('#ann').innerHTML=`<div class="mq" aria-hidden="true">${Array(8).fill(`<span>${t}</span>`).join('')}</div><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${t}</span><button type="button" class="mb" id="mb"></button>`;$('#mb').onclick=()=>setStill(!still);setStill(still)}$('#ann').style.display=S.announce?'':'none';
   $('#logo').innerHTML=esc(S.name).replace(/^(\S+)\s/,'$1 <b>')+(/\s/.test(S.name)?'</b>':'');
   $('#heroT').textContent=S.heroT;$('#heroS').textContent=S.heroS;$('#aboutB').textContent=S.about;document.querySelectorAll('.cmail').forEach(a=>{a.textContent=S.contact;a.href='mailto:'+S.contact});
   document.title=S.name+' store';
@@ -657,16 +721,19 @@ function renderPolicy(h){
 
 /* ---------- routing ---------- */
 let viewNow='',fromShop=false,hashNow='';
+const POLS={shipping:'Shipping',returns:'Returns and refunds',privacy:'Privacy',cookies:'Cookies',terms:'Terms and conditions',accessibility:'Accessibility',contact:'Contact us'};
 function route(){
   let h=location.hash.slice(1)||'home';
   if(h.startsWith('shop-cat-')){col='';cat=decodeURIComponent(h.slice(9));h='shop'}else if(h.startsWith('shop-')){col=COLS[h.slice(5)]?h.slice(5):'';cat='All';h='shop'}else if(h==='shop')col='';
   if(h==='shop'){const st=history.state;pg=st?.pg||1;if(st?.cat)cat=st.cat}
-  const pol=['shipping','returns','privacy'].includes(h);const v=pol?'policy':['home','shop','checkout','about','admin'].includes(h)?h:'product';
+  const pol=POLS[h];const v=pol?'policy':['home','shop','checkout','about','admin'].includes(h)?h:'product';
   if(location.hash!==hashNow)fromShop=v==='product'&&viewNow==='shop';
-  viewNow=v;hashNow=location.hash;
+  const moved=viewNow&&location.hash!==hashNow;viewNow=v;hashNow=location.hash;
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===v||(v==='product'&&a.dataset.n==='shop')));
   ({home:renderHome,shop:renderShop,checkout:renderCo,about:()=>{},policy:()=>renderPolicy(h),admin:renderAdmin,product:()=>renderProduct(h)})[v]();
+  const t=POLS[h]||{shop:'Shop',checkout:'Checkout',about:'About us',admin:'Admin'}[v]||(v==='product'&&byId(h)?.name);document.title=(t?t+' | ':'')+S.name+(t?'':' store');
+  if(moved&&!$('#drawer').classList.contains('open'))$('#main').focus({preventScroll:true});
   window.scrollTo(0,0);
 }
 function refresh(){renderCart();const h=location.hash.slice(1)||'home';if(h==='checkout'&&$('#coF')===null&&$('#co').textContent.includes('Thank you'))return;if(h==='admin'&&editId!==null)return;route()}
